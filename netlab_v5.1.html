@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NetLab v5 — Simulador ISO/OSI & TCP/IP</title>
+<style>
+:root {
+  --lh:48px; --log-w:300px; --anim:.52s;
+  --c-host:#e65100; --c-router:#2e7d32; --c-dce:#4527a0;
+  --c-icmp:#00838f; --c-arp:#6a1b9a; --c-frag:#b71c1c; --c-quiz:#1565c0;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+     background:#e4eaf6;color:#1a2030;min-height:100vh;transition:padding-right .35s ease;}
+body.log-open{padding-right:var(--log-w);}
+.main-col{padding:10px 14px 80px;}
+
+/* ── CABEÇALHO ── */
+.hdr{background:linear-gradient(90deg,#0046a8,#0069d9);color:#fff;
+     border-radius:10px;padding:10px 16px;margin-bottom:9px;
+     display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;}
+.hdr h1{font-size:1.05rem;font-weight:800;}
+.hdr p{font-size:.68rem;opacity:.82;}
+.version-badge{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+               border-radius:5px;padding:2px 9px;font-size:.68rem;font-weight:700;}
+
+/* ── ABAS ── */
+.tab-bar{display:flex;gap:0;margin-bottom:9px;border-bottom:2px solid #c8d8f0;}
+.tab-btn{padding:6px 16px;border:none;background:none;font-size:.75rem;font-weight:700;
+         color:#668;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;
+         transition:all .2s;border-radius:5px 5px 0 0;}
+.tab-btn:hover{background:#e8f0ff;color:#0046a8;}
+.tab-btn.active{color:#0046a8;border-bottom-color:#0046a8;background:#f0f6ff;}
+.tab-pane{display:none;}.tab-pane.active{display:block;}
+
+/* ── CONTROLES ── */
+.ctrl-bar{display:flex;flex-wrap:wrap;gap:7px;background:#f0f4ff;
+          border:1px solid #c8d8f0;border-radius:8px;padding:8px 12px;
+          margin-bottom:8px;align-items:center;}
+.cg{display:flex;flex-direction:column;gap:3px;}
+.cg label{font-size:.67rem;font-weight:700;color:#334;}
+.cg select{padding:4px 7px;border-radius:4px;border:1px solid #b0c4e0;font-size:.75rem;}
+.cg input[type=range]{width:110px;cursor:pointer;}
+.br{display:flex;gap:4px;}
+button{padding:5px 11px;border-radius:5px;border:none;font-weight:700;font-size:.72rem;
+       cursor:pointer;transition:all .18s;white-space:nowrap;}
+button:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px);}
+button:disabled{background:#adb5bd!important;color:#fff!important;
+                cursor:not-allowed;transform:none!important;}
+.btn-green{background:#28a745;color:#fff;}
+.btn-teal {background:#17a2b8;color:#fff;}
+.btn-blue {background:#0056b3;color:#fff;}
+.btn-ora  {background:#fd7e14;color:#fff;}
+.btn-pur  {background:#6610f2;color:#fff;}
+.btn-icmp {background:#00838f;color:#fff;}
+.btn-arp  {background:#6a1b9a;color:#fff;}
+.btn-frag {background:#b71c1c;color:#fff;}
+.btn-quiz {background:#1565c0;color:#fff;}
+.cb-row{display:flex;align-items:center;gap:4px;font-size:.7rem;}
+.cb-row input{width:auto;}
+
+/* ── BARRA DE FASES ── */
+.phase-bar{display:flex;align-items:center;gap:4px;margin-bottom:8px;flex-wrap:wrap;}
+.pill{padding:2px 8px;border-radius:20px;font-size:.65rem;font-weight:700;
+      border:2px solid transparent;opacity:.28;transition:all .35s;}
+.pill.active{opacity:1;transform:scale(1.1);}
+.p-arp{border-color:#6a1b9a;color:#6a1b9a;background:#f3e5f5;}
+.p-dns{border-color:#17a2b8;color:#17a2b8;background:#e0f7fb;}
+.p-syn{border-color:#6610f2;color:#6610f2;background:#f0e8ff;}
+.p-enc{border-color:#fd7e14;color:#fd7e14;background:#fff3e0;}
+.p-net{border-color:#0056b3;color:#0056b3;background:#e3eeff;}
+.p-ack{border-color:#e83e8c;color:#c2255c;background:#ffe0ec;}
+.p-dec{border-color:#28a745;color:#28a745;background:#e8f8ed;}
+.p-icmp{border-color:#00838f;color:#00838f;background:#e0f7fa;}
+.p-frag{border-color:#b71c1c;color:#b71c1c;background:#ffebee;}
+.psep{color:#bbb;font-size:.7rem;}
+
+/* ── LEGENDA DA TOPOLOGIA ── */
+.topo-leg{display:flex;align-items:center;gap:8px;background:#fff;
+          border:1px solid #d0daf0;border-radius:7px;padding:5px 12px;
+          margin-bottom:8px;font-size:.67rem;flex-wrap:wrap;}
+.tnode{display:flex;align-items:center;gap:3px;font-weight:700;}
+.tarr{color:#aaa;}
+.tag{display:inline-block;padding:2px 6px;border-radius:4px;font-size:.6rem;
+     font-weight:700;border:1px solid;white-space:nowrap;}
+.th{background:#fff3e0;color:#e65100;border-color:#ffb74d;}
+.tr{background:#e8f5e9;color:#2e7d32;border-color:#81c784;}
+.td{background:#ede7f6;color:#4527a0;border-color:#9575cd;}
+
+/* ── GRADE DA SIMULAÇÃO ── */
+.sim-wrap{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;}
+.stack-col{display:flex;flex-direction:column;min-width:0;}
+.stack-col h2{text-align:center;font-size:.66rem;font-weight:700;color:#0046a8;
+              margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.osi-stack{border:2px solid #d0daf0;border-radius:6px;padding:5px;background:#f8faff;}
+
+/* ── CAMADAS ── */
+.layer{background:#eef2ff;height:var(--lh);margin:3px 0;border-radius:5px;
+       border-left:5px solid #007bff;display:flex;align-items:center;
+       padding:0 5px;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;}
+.layer:hover:not(.empty-layer){background:#dce8ff;}
+.icon{font-size:1em;margin-right:4px;flex-shrink:0;}
+.linfo{display:flex;flex-direction:column;flex:1;min-width:0;}
+.lname{font-weight:700;font-size:.64rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ldev{font-size:.55rem;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pdu-b{font-size:.53rem;font-weight:700;padding:1px 4px;border-radius:6px;
+       background:#dce8ff;color:#0046a8;border:1px solid #b0c8f0;
+       white-space:nowrap;margin-left:2px;flex-shrink:0;}
+
+/* cores das camadas OSI */
+.layer[data-lv="7"]{border-color:#9b59b6;}
+.layer[data-lv="6"]{border-color:#e67e22;}
+.layer[data-lv="5"]{border-color:#f39c12;}
+.layer[data-lv="4"]{border-color:#27ae60;}
+.layer[data-lv="3"]{border-color:#e74c3c;}
+.layer[data-lv="2"]{border-color:#2980b9;}
+.layer[data-lv="1"]{border-color:#7f8c8d;}
+.layer[data-lv="T4"]{border-color:#9b59b6;}
+.layer[data-lv="T3"]{border-color:#27ae60;}
+.layer[data-lv="T2"]{border-color:#e74c3c;}
+.layer[data-lv="T1"]{border-color:#2980b9;}
+
+.layer.active{transform:scale(1.025);box-shadow:0 0 14px rgba(0,120,255,.35);
+              background:#cceeff;border-color:#0099cc!important;}
+.layer.active[data-lv="7"]{background:#f3e8ff;border-color:#8e44ad!important;box-shadow:0 0 14px rgba(142,68,173,.4)!important;}
+.layer.active[data-lv="4"],.layer.active[data-lv="T3"]{background:#d5f5e3;border-color:#1e8449!important;box-shadow:0 0 14px rgba(39,174,96,.4)!important;}
+.layer.active[data-lv="3"],.layer.active[data-lv="T2"]{background:#fde8e8;border-color:#c0392b!important;box-shadow:0 0 14px rgba(192,57,43,.4)!important;}
+.layer.active[data-lv="2"],.layer.active[data-lv="T1"]{background:#d6eaf8;border-color:#1a5276!important;}
+.layer.active[data-lv="1"]{background:#e8e8e8;border-color:#555!important;}
+.dce-col .layer{border-left-color:#7b1fa2!important;background:#f3e5f5;}
+.dce-col .layer.active{background:#e1bee7!important;border-color:#6a1b9a!important;box-shadow:0 0 14px rgba(106,27,154,.4)!important;}
+.router-col .layer{border-left-color:#2e7d32!important;background:#f1f8e9;}
+.router-col .layer.active{background:#c8e6c9!important;border-color:#1b5e20!important;box-shadow:0 0 14px rgba(46,125,50,.4)!important;}
+.empty-layer{visibility:hidden;background:transparent!important;border:none!important;cursor:default!important;}
+.layer.ack-hi{background:#ffe0ec!important;border-color:#c2255c!important;box-shadow:0 0 14px rgba(194,37,92,.4)!important;transform:scale(1.025);}
+.layer.arp-hi{background:#f3e5f5!important;border-color:#6a1b9a!important;box-shadow:0 0 14px rgba(106,27,154,.4)!important;transform:scale(1.025);}
+.layer.icmp-hi{background:#e0f7fa!important;border-color:#00838f!important;box-shadow:0 0 14px rgba(0,131,143,.4)!important;transform:scale(1.025);}
+.layer.frag-hi{background:#ffebee!important;border-color:#b71c1c!important;box-shadow:0 0 14px rgba(183,28,28,.4)!important;transform:scale(1.025);}
+
+/* ── FAIXA DE FRAGMENTOS ── */
+.frag-strip{
+  position:absolute;bottom:0;left:0;right:0;height:6px;
+  display:flex;gap:1px;padding:0 2px;
+}
+.frag-piece{
+  flex:1;border-radius:2px;height:100%;
+  transition:opacity .3s;
+}
+
+/* ── DIAGRAMA DE REDE ── */
+.net-diag{margin:4px 0 7px;height:48px;position:relative;width:100%;}
+#net-svg{width:100%;height:100%;overflow:visible;}
+.ln-lan{stroke:#343a40;stroke-width:2.5;stroke-dasharray:8 5;fill:none;}
+.ln-wan{stroke:#7b1fa2;stroke-width:2.5;stroke-dasharray:14 4;fill:none;}
+.net-lbl{position:absolute;bottom:2px;font-size:.57rem;font-weight:700;color:#555;
+         white-space:nowrap;transform:translateX(-50%);}
+#net-dot{position:absolute;width:11px;height:11px;border-radius:50%;
+         background:#ffc107;border:2px solid #333;display:none;top:16px;
+         transform:translateX(-50%);transition:left .5s linear;
+         box-shadow:0 0 8px rgba(255,193,7,.7);}
+
+/* ── PACOTE EM MOVIMENTO ── */
+#pkt{position:absolute;opacity:0;min-width:80px;
+     height:calc(var(--lh) - 10px);background:#ffc107;
+     border:2px solid #333;border-radius:5px;
+     display:flex;flex-direction:column;justify-content:center;align-items:center;
+     font-family:monospace;font-weight:700;font-size:9px;white-space:nowrap;
+     padding:0 7px;z-index:20;cursor:pointer;
+     transform:translate(-50%,-50%);
+     transition:transform var(--anim) cubic-bezier(.68,-.55,.27,1.55),
+                opacity .35s ease,background-color .25s;
+     box-shadow:0 3px 10px rgba(0,0,0,.28);}
+#pkt .pc{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#pkt .pp{font-size:7.5px;opacity:.6;font-weight:400;
+         border-top:1px solid rgba(0,0,0,.18);width:100%;
+         text-align:center;padding-top:1px;margin-top:1px;}
+#pkt.corrupted{background:#dc3545;color:#fff;border-color:#8b0000;}
+#pkt.ctrl    {background:#6610f2;color:#fff;border-color:#3d0087;}
+#pkt.ackpkt  {background:#f783ac;color:#3d0023;border-color:#c2255c;}
+#pkt.icmppkt {background:#00838f;color:#fff;border-color:#004d57;}
+#pkt.arppkt  {background:#6a1b9a;color:#fff;border-color:#38006b;}
+#pkt.fragpkt {background:#b71c1c;color:#fff;border-color:#7f0000;}
+
+/* ── BOTÃO DO LOG ── */
+#log-toggle-btn{position:fixed;bottom:16px;right:16px;z-index:500;
+  background:#0d1a2e;color:#74c0fc;border:2px solid #1e3a5f;border-radius:8px;
+  padding:7px 13px;font-size:.76rem;font-weight:700;cursor:pointer;
+  box-shadow:0 4px 16px rgba(0,0,0,.35);white-space:nowrap;transition:all .2s;
+  transform:none!important;}
+#log-toggle-btn:hover{background:#1a3a6e;color:#a8d8ff;transform:translateY(-2px)!important;}
+#log-toggle-btn .notif{display:inline-block;width:8px;height:8px;background:#ff6b6b;
+  border-radius:50%;margin-left:4px;vertical-align:middle;animation:blink 1s ease infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.2;}}
+
+/* ── PAINEL DE LOG ── */
+.log-col{position:fixed;top:0;right:0;width:var(--log-w);height:100vh;
+  background:#111827;border-left:2px solid #1e3a5f;display:flex;flex-direction:column;
+  z-index:450;transform:translateX(100%);transition:transform .35s ease;
+  box-shadow:-6px 0 24px rgba(0,0,0,.4);}
+.log-col.open{transform:translateX(0);}
+.log-head{background:#0d1a2e;padding:9px 12px 8px;border-bottom:1px solid #1e3a5f;
+  display:flex;align-items:center;gap:5px;flex-shrink:0;}
+.log-head h3{color:#74c0fc;font-size:.78rem;font-weight:700;flex:1;}
+.log-pdf-btn{background:#1d3557;color:#a8d8ff;border:1px solid #2a4e7a;border-radius:5px;
+  padding:3px 8px;font-size:.68rem;font-weight:600;cursor:pointer;transition:all .2s;
+  flex:none;width:auto;transform:none!important;}
+.log-pdf-btn:hover{background:#265080;color:#fff;}
+#log-close{background:none;border:none;color:#4a8fb5;font-size:18px;cursor:pointer;
+  flex:none;width:auto;padding:0 2px;transform:none!important;}
+#log-close:hover{color:#fff;}
+.log-badge{padding:4px 11px;background:#0d1a2e;border-bottom:1px solid #1e3a5f;
+  font-size:.65rem;color:#4a8fb5;font-family:'Courier New',monospace;
+  flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#log-box{flex:1;overflow-y:auto;padding:6px 9px;font-family:'Courier New',monospace;
+  font-size:.68rem;line-height:1.75;color:#c8d8e8;}
+#log-box::-webkit-scrollbar{width:4px;}
+#log-box::-webkit-scrollbar-thumb{background:#1e3a5f;border-radius:2px;}
+#log-box p{margin:0;padding:1px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+#log-box .error{color:#ff6b6b;font-weight:700;}
+#log-box .success{color:#69db7c;}
+#log-box .info{color:#74c0fc;}
+#log-box .warn{color:#ffd43b;}
+#log-box .ack{color:#f783ac;}
+#log-box .dce{color:#da77f2;}
+#log-box .icmp{color:#4dd0e1;}
+#log-box .arp{color:#ce93d8;}
+#log-box .frag{color:#ef9a9a;}
+
+/* ── PAINÉIS LATERAIS ── */
+.side-panel{position:fixed;top:0;right:0;width:300px;height:100%;background:#fff;
+  box-shadow:-5px 0 18px rgba(0,0,0,.15);transform:translateX(100%);
+  transition:transform .35s ease;padding:18px 15px;z-index:400;overflow-y:auto;}
+.side-panel.open{transform:translateX(0);}
+.side-panel h3{color:#0046a8;margin-bottom:10px;font-size:.98rem;}
+.close-x{position:absolute;top:10px;right:13px;background:none;border:none;
+  font-size:22px;cursor:pointer;color:#666;width:auto;padding:2px 6px;transform:none!important;}
+.close-x:hover{color:#000;}
+.isec{margin-top:11px;}
+.isec h4{font-size:.78rem;color:#333;margin-bottom:3px;}
+.isec p{font-size:.76rem;color:#555;line-height:1.5;}
+.chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px;}
+.chip{padding:2px 6px;border-radius:8px;background:#e3ecff;color:#003a8c;
+  font-size:.65rem;font-weight:600;border:1px solid #b0c8f5;}
+#insp-content{font-family:monospace;font-size:10px;white-space:pre;
+  background:#f5f7fc;padding:9px;border-radius:5px;
+  border:1px solid #dce4f5;overflow-x:auto;}
+
+/* ── PAINEL DO QUIZ ── */
+#quiz-panel{background:#fff;border:2px solid #1565c0;border-radius:10px;
+  padding:18px;margin-top:0;}
+.quiz-header{display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:14px;}
+.quiz-header h2{color:#1565c0;font-size:.95rem;}
+.quiz-score-bar{display:flex;gap:16px;font-size:.78rem;}
+.quiz-score-val{font-weight:700;color:#0046a8;}
+.quiz-progress{background:#e3ecff;border-radius:8px;height:8px;width:200px;overflow:hidden;}
+.quiz-progress-fill{background:linear-gradient(90deg,#1565c0,#42a5f5);
+  height:100%;border-radius:8px;transition:width .5s;}
+.quiz-q{font-size:.88rem;font-weight:600;margin-bottom:14px;line-height:1.5;color:#1a2030;}
+.quiz-opts{display:flex;flex-direction:column;gap:7px;}
+.quiz-opt{padding:9px 14px;border:2px solid #c8d8f0;border-radius:7px;
+  cursor:pointer;font-size:.82rem;transition:all .22s;background:#f8faff;
+  display:flex;align-items:center;gap:9px;}
+.quiz-opt:hover:not(.answered){border-color:#1565c0;background:#e8f0ff;}
+.quiz-opt.correct{border-color:#28a745;background:#d4edda;color:#155724;}
+.quiz-opt.wrong{border-color:#dc3545;background:#f8d7da;color:#721c24;}
+.opt-letter{width:22px;height:22px;border:2px solid #9ab;border-radius:4px;
+  display:flex;align-items:center;justify-content:center;font-weight:700;
+  font-size:.72rem;flex-shrink:0;transition:all .22s;}
+.quiz-opt.correct .opt-letter{background:#28a745;color:#fff;border-color:#28a745;}
+.quiz-opt.wrong   .opt-letter{background:#dc3545;color:#fff;border-color:#dc3545;}
+.quiz-feedback{margin-top:11px;padding:10px 14px;border-radius:7px;
+  font-size:.8rem;line-height:1.5;display:none;}
+.quiz-feedback.show{display:block;animation:fadeIn .3s ease;}
+.fb-ok{background:#d4edda;border:1px solid #28a745;color:#155724;}
+.fb-ko{background:#f8d7da;border:1px solid #dc3545;color:#721c24;}
+.quiz-nav{display:flex;justify-content:space-between;align-items:center;margin-top:14px;}
+.quiz-cat-badge{display:inline-block;padding:2px 8px;border-radius:10px;
+  font-size:.62rem;font-weight:700;margin-bottom:8px;
+  background:#e3ecff;color:#0046a8;border:1px solid #b0c8f5;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:none;}}
+.quiz-result{text-align:center;padding:24px 0;}
+.quiz-result .score-big{font-size:3.5rem;font-weight:900;line-height:1;}
+.quiz-result .grade{font-size:1.4rem;font-weight:700;margin:6px 0;}
+.quiz-result p{font-size:.85rem;color:#555;}
+
+/* ── DIVERSOS ── */
+@keyframes fg{0%,100%{box-shadow:0 0 0 0 transparent;}50%{box-shadow:0 0 26px 7px #28a74588;}}
+.final-glow{animation:fg .65s ease 3;}
+</style>
+</head>
+<body>
+<div class="main-col">
+
+<!-- CABEÇALHO -->
+<div class="hdr">
+  <div>
+    <h1>🔬 NetLab — Simulador ISO/OSI &amp; TCP/IP</h1>
+    <p>Encapsulamento · ARP · ICMP/Traceroute · Fragmentação IP · Quiz interativo</p>
+  </div>
+  <span class="version-badge">v5</span>
+</div>
+
+<!-- ABAS -->
+<div class="tab-bar">
+  <button class="tab-btn active" data-tab="sim">📡 Simulador</button>
+  <button class="tab-btn"        data-tab="quiz">🎯 Quiz</button>
+</div>
+
+<!-- ══════════════ ABA: SIMULADOR ══════════════ -->
+<div class="tab-pane active" id="tab-sim">
+
+<!-- CONTROLES -->
+<div class="ctrl-bar">
+  <div class="cg">
+    <label>📐 Modelo</label>
+    <select id="model-sel">
+      <option value="OSI">ISO/OSI (7 Camadas)</option>
+      <option value="TCPIP">TCP/IP (4 Camadas)</option>
+    </select>
+  </div>
+  <div class="cg">
+    <label>🌐 Cenários principais</label>
+    <div class="br">
+      <button id="btn-web"  class="btn-green">Web (TCP)</button>
+      <button id="btn-dns"  class="btn-teal">DNS (UDP)</button>
+      <button id="btn-full" class="btn-blue">Navegar na Web</button>
+    </div>
+  </div>
+  <div class="cg">
+    <label>🔬 Cenários avançados</label>
+    <div class="br">
+      <button id="btn-arp"  class="btn-arp">🔎 ARP</button>
+      <button id="btn-icmp" class="btn-icmp">📶 ICMP/Ping</button>
+      <button id="btn-tr"   class="btn-icmp" style="background:#006064">🗺 Traceroute</button>
+      <button id="btn-frag" class="btn-frag">✂ Fragmentação</button>
+    </div>
+  </div>
+  <div class="cg">
+    <label>⏯ Controles</label>
+    <div class="br">
+      <button id="btn-pause" class="btn-ora" disabled>⏸ Pausar</button>
+      <button id="btn-step"  class="btn-pur" disabled>▶ Passo</button>
+    </div>
+  </div>
+  <div class="cg">
+    <label>⚡ Velocidade (◀lento·rápido▶)</label>
+    <input type="range" id="speed" min="50" max="2400" value="1800" step="50">
+  </div>
+  <div class="cg">
+    <label>⚙ Opções</label>
+    <div class="cb-row"><input type="checkbox" id="err-chk"><label for="err-chk">Simular erro FCS</label></div>
+    <div class="cb-row" style="margin-top:3px"><input type="checkbox" id="rt-tog"><label for="rt-tog">Ida e volta</label></div>
+  </div>
+</div>
+
+<!-- BARRA DE FASES -->
+<div class="phase-bar">
+  <span class="pill p-arp"  id="ph-arp">⓪ ARP</span><span class="psep">→</span>
+  <span class="pill p-dns"  id="ph-dns">① DNS</span><span class="psep">→</span>
+  <span class="pill p-syn"  id="ph-syn">② SYN</span><span class="psep">→</span>
+  <span class="pill p-enc"  id="ph-enc">③ Encapsula</span><span class="psep">→</span>
+  <span class="pill p-net"  id="ph-net">④ Roteamento</span><span class="psep">→</span>
+  <span class="pill p-ack"  id="ph-ack">⑤ ACK↩</span><span class="psep">→</span>
+  <span class="pill p-dec"  id="ph-dec">⑥ Desencapsula</span><span class="psep">|</span>
+  <span class="pill p-icmp" id="ph-icmp">📶 ICMP</span><span class="psep">|</span>
+  <span class="pill p-frag" id="ph-frag">✂ FRAG</span>
+</div>
+
+<!-- LEGENDA DA TOPOLOGIA -->
+<div class="topo-leg">
+  <div class="tnode"><span class="tag th">💻 Cliente</span></div>
+  <span class="tarr">──LAN──▶</span>
+  <div class="tnode"><span class="tag tr">🔀 Roteador-A</span><small style="color:#666;margin-left:3px">L1+L2+L3</small></div>
+  <span class="tarr">──WAN──▶</span>
+  <div class="tnode"><span class="tag td">📟 DCE</span><small style="color:#666;margin-left:3px">L1</small></div>
+  <span class="tarr">──WAN──▶</span>
+  <div class="tnode"><span class="tag tr">🔀 Roteador-B</span><small style="color:#666;margin-left:3px">L1+L2+L3</small></div>
+  <span class="tarr">──LAN──▶</span>
+  <div class="tnode"><span class="tag th">🖥 Servidor</span></div>
+</div>
+
+<!-- ÁREA DA SIMULAÇÃO -->
+<div class="sim-wrap" id="sim-wrap">
+  <div class="stack-col">
+    <h2>💻 Cliente</h2>
+    <div class="osi-stack" id="s-client"></div>
+  </div>
+  <div class="stack-col router-col">
+    <h2>🔀 Roteador-A</h2>
+    <div class="osi-stack" id="s-rta"></div>
+  </div>
+  <div class="stack-col dce-col">
+    <h2>📟 DCE</h2>
+    <div class="osi-stack" id="s-dce"></div>
+  </div>
+  <div class="stack-col router-col">
+    <h2>🔀 Roteador-B</h2>
+    <div class="osi-stack" id="s-rtb"></div>
+  </div>
+  <div class="stack-col">
+    <h2>🖥 Servidor</h2>
+    <div class="osi-stack" id="s-server"></div>
+  </div>
+  <div id="pkt"><span class="pc">Dados</span><span class="pp"></span></div>
+</div>
+
+<!-- DIAGRAMA DE REDE -->
+<div class="net-diag" id="net-diag">
+  <svg id="net-svg">
+    <line id="nl-lan1" class="ln-lan" x1="0" y1="20" x2="10" y2="20"/>
+    <line id="nl-wan1" class="ln-wan" x1="0" y1="20" x2="10" y2="20"/>
+    <line id="nl-wan2" class="ln-wan" x1="0" y1="20" x2="10" y2="20"/>
+    <line id="nl-lan2" class="ln-lan" x1="0" y1="20" x2="10" y2="20"/>
+  </svg>
+  <div id="net-dot"></div>
+  <span class="net-lbl" id="lbl-c">Cliente</span>
+  <span class="net-lbl" id="lbl-ra">Roteador-A</span>
+  <span class="net-lbl" id="lbl-dce">DCE</span>
+  <span class="net-lbl" id="lbl-rb">Roteador-B</span>
+  <span class="net-lbl" id="lbl-s">Servidor</span>
+</div>
+
+</div><!-- /tab-sim -->
+
+<!-- ══════════════ ABA: QUIZ ══════════════ -->
+<div class="tab-pane" id="tab-quiz">
+<div id="quiz-panel">
+  <div class="quiz-header">
+    <h2>🎯 Quiz ISO/OSI &amp; TCP/IP</h2>
+    <div class="quiz-score-bar">
+      <span>Pontuação: <span class="quiz-score-val" id="q-score">0/0</span></span>
+      <div class="quiz-progress"><div class="quiz-progress-fill" id="q-prog" style="width:0%"></div></div>
+    </div>
+  </div>
+  <div id="q-container"><!-- renderizado por JS --></div>
+  <div class="quiz-nav">
+    <button class="btn-frag" id="q-restart" style="background:#666">↺ Reiniciar</button>
+    <span id="q-nav-info" style="font-size:.73rem;color:#666"></span>
+    <button class="btn-blue" id="q-next" style="display:none">Próxima →</button>
+  </div>
+</div>
+</div><!-- /tab-quiz -->
+
+</div><!-- /main-col -->
+
+<!-- BOTÃO DO LOG -->
+<button id="log-toggle-btn">📋 Log <span class="notif" id="log-notif" style="display:none"></span></button>
+
+<!-- PAINEL DE LOG -->
+<div class="log-col" id="log-col">
+  <div class="log-head">
+    <h3>📋 Log da Simulação</h3>
+    <button class="log-pdf-btn" id="pdf-btn">⬇ PDF</button>
+    <button id="log-close">×</button>
+  </div>
+  <div class="log-badge" id="log-badge">Cenário: —</div>
+  <div id="log-box"><p class="info">> Pronto.</p></div>
+</div>
+
+<!-- PAINEL DE INFORMAÇÕES DA CAMADA -->
+<div class="side-panel" id="info-panel">
+  <button class="close-x" id="close-info">×</button>
+  <h3 id="ip-title">—</h3>
+  <div class="isec"><h4>Descrição</h4><p id="ip-desc"></p></div>
+  <div class="isec"><h4>Dispositivos</h4><p id="ip-dev"></p></div>
+  <div class="isec"><h4>Protocolos</h4><div class="chips" id="ip-protos"></div></div>
+  <div class="isec"><h4>PDU</h4><p id="ip-pdu"></p></div>
+  <div class="isec"><h4>Papel no fluxo</h4><p id="ip-role"></p></div>
+</div>
+
+<!-- INSPETOR -->
+<div class="side-panel" id="insp-panel">
+  <button class="close-x" id="close-insp">×</button>
+  <h3>🔍 Inspetor de Pacotes</h3>
+  <p style="font-size:.71rem;color:#666;margin-bottom:7px">Cabeçalhos no PDU atual:</p>
+  <div id="insp-content">—</div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const $=id=>document.getElementById(id);
+const elClient=$('s-client'),elRtA=$('s-rta'),elDce=$('s-dce'),
+      elRtB=$('s-rtb'),elServer=$('s-server'),
+      simWrap=$('sim-wrap'),pktEl=$('pkt'),
+      logBox=$('log-box'),logBadge=$('log-badge'),
+      speed=$('speed'),btnPause=$('btn-pause'),btnStep=$('btn-step'),
+      modelSel=$('model-sel'),errChk=$('err-chk'),rtTog=$('rt-tog'),
+      logCol=$('log-col'),logNotif=$('log-notif'),
+      infoPanel=$('info-panel'),inspPanel=$('insp-panel');
+
+const MOVE=520;
+
+// ─── MODELOS ────────────────────────────────────────────
+const PDU_MAP={'Aplicação':'Dados','Apresentação':'Dados','Sessão':'Dados',
+ 'Transporte':'Segmento','Rede':'Pacote','Internet':'Pacote',
+ 'Enlace':'Quadro','Acesso':'Quadro','Físico':'Bit'};
+
+const OSI=[
+ {id:7,lv:'7',name:'7. Aplicação',dev:'PC, Servidor',pdu:'Dados',icon:'💻',
+  protos:['HTTP','HTTPS','FTP','SMTP','DNS','Telnet'],
+  desc:'Fornece serviços de rede às aplicações.',
+  role:'Gera a requisição (HTTP, DNS, ICMP echo…).'},
+ {id:6,lv:'6',name:'6. Apresentação',dev:'SO, bibliotecas SSL',pdu:'Dados',icon:'🎨',
+  protos:['TLS','SSL','JPEG','ASCII'],
+  desc:'Tradução de formatos, cifragem, compressão.',
+  role:'Cifra os dados (TLS). ICMP não usa cifragem.'},
+ {id:5,lv:'5',name:'5. Sessão',dev:'SO',pdu:'Dados',icon:'🤝',
+  protos:['NetBIOS','RPC','PPTP'],
+  desc:'Estabelece, sincroniza e encerra as sessões.',
+  role:'Abre a sessão TCP/UDP.'},
+ {id:4,lv:'4',name:'4. Transporte',dev:'Firewall, SO',pdu:'Segmento',icon:'🚚',
+  protos:['TCP','UDP','ICMP (sem porta)'],
+  desc:'Transporte fim-a-fim. TCP confiável, UDP rápido. ICMP opera na L3.',
+  role:'Segmentação, portas, ACK. Detecção de fragmentação na L4.'},
+ {id:3,lv:'3',name:'3. Rede',dev:'Roteador',pdu:'Pacote',icon:'🌐',
+  protos:['IP','ICMP','ARP (fronteira L2/L3)','OSPF','BGP'],
+  desc:'Endereçamento IP, roteamento, fragmentação IP, ICMP.',
+  role:'O Roteador processa SOMENTE até aqui. Lê IP, TTL, ICMP. ARP resolve MAC.'},
+ {id:2,lv:'2',name:'2. Enlace',dev:'Switch, NIC',pdu:'Quadro',icon:'🔗',
+  protos:['Ethernet','Wi-Fi','PPP','ARP reply'],
+  desc:'MAC, acesso ao meio, FCS/CRC.',
+  role:'ARP funciona neste nível. Cria quadro com MAC de origem/destino.'},
+ {id:1,lv:'1',name:'1. Físico',dev:'Cabos, Hub, Modem',pdu:'Bit',icon:'🔌',
+  protos:['Ethernet cobre','Fibra','Wi-Fi RF','DSL'],
+  desc:'Transmissão de bits brutos no meio físico.',
+  role:'O DCE opera AQUI: conversão de sinal digital↔analógico.'},
+];
+const TCPIP=[
+ {id:4,lv:'T4',name:'4. Aplicação',dev:'PC, Servidor',pdu:'Dados',icon:'💻',
+  protos:['HTTP','DNS','FTP','SMTP'],desc:'OSI L5+L6+L7.',role:'Gera a requisição da aplicação.'},
+ {id:3,lv:'T3',name:'3. Transporte',dev:'SO, Firewall',pdu:'Segmento',icon:'🚚',
+  protos:['TCP','UDP'],desc:'TCP/UDP. Portas e ACK.',role:'Segmentação, portas, ACK.'},
+ {id:2,lv:'T2',name:'2. Internet',dev:'Roteador',pdu:'Pacote',icon:'🌐',
+  protos:['IP','ICMP','ARP'],desc:'Roteamento IP, ICMP, ARP.',role:'Roteamento e ICMP.'},
+ {id:1,lv:'T1',name:'1. Acesso à Rede',dev:'Switch, NIC',pdu:'Quadro/Bit',icon:'🔗',
+  protos:['Ethernet','Wi-Fi','PPP'],desc:'OSI L1+L2.',role:'Quadro + sinal físico.'},
+];
+const MODELS={OSI:{layers:OSI,routerLayers:3,dceLayers:1},TCPIP:{layers:TCPIP,routerLayers:2,dceLayers:1}};
+let M=MODELS.OSI;
+
+// ─── ESTADO ────────────────────────────────────────────
+let sim={running:false,paused:false,hovered:false,res:null,headers:{},content:''};
+let logEntries=[];
+let scenarioName='—';
+
+// ─── ABAS ─────────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    $('tab-'+btn.dataset.tab).classList.add('active');
+    if(btn.dataset.tab==='quiz') renderQuiz();
+  });
+});
+
+// ─── LOG ──────────────────────────────────────────────
+function log(msg,cls=''){
+  const ts=new Date().toLocaleTimeString('pt-BR',{hour12:false});
+  const p=document.createElement('p');
+  p.className=cls; p.textContent=`[${ts}] ${msg}`;
+  logBox.prepend(p); logEntries.unshift({ts,msg,cls});
+  if(!logCol.classList.contains('open')) logNotif.style.display='inline-block';
+}
+function clearLog(){logBox.innerHTML='';logEntries=[];}
+
+$('log-toggle-btn').addEventListener('click',()=>{
+  const o=logCol.classList.toggle('open');
+  document.body.classList.toggle('log-open',o);
+  logNotif.style.display='none';
+  setTimeout(drawDiagram,380);
+});
+$('log-close').addEventListener('click',()=>{
+  logCol.classList.remove('open');
+  document.body.classList.remove('log-open');
+  setTimeout(drawDiagram,380);
+});
+
+// ─── FASE ────────────────────────────────────────────
+function phase(id){
+  ['ph-arp','ph-dns','ph-syn','ph-enc','ph-net','ph-ack','ph-dec','ph-icmp','ph-frag']
+    .forEach(x=>$(x).classList.remove('active'));
+  if(id) $(id).classList.add('active');
+}
+
+// ─── CONTROLES ─────────────────────────────────────────
+function toggleCtrl(on){
+  [$('btn-web'),$('btn-dns'),$('btn-full'),$('btn-arp'),$('btn-icmp'),$('btn-tr'),$('btn-frag'),modelSel]
+    .forEach(e=>e.disabled=on);
+  btnPause.disabled=!on;
+  if(!on){btnStep.disabled=true;btnPause.textContent='⏸ Pausar';}
+}
+
+// ─── ESPERA ─────────────────────────────────────────────
+async function wait(){
+  if(!sim.running) return;
+  if(sim.hovered||sim.paused){
+    await new Promise(r=>{sim.res=r;}); sim.res=null; return;
+  }
+  await new Promise(r=>setTimeout(r,Math.max(30,2450-speed.valueAsNumber)));
+}
+function resolveWait(){if(sim.res){sim.res();sim.res=null;}}
+
+// ─── PACOTE ───────────────────────────────────────────
+function setPDU(n){
+  const k=Object.keys(PDU_MAP).find(k=>n.includes(k));
+  pktEl.querySelector('.pp').textContent=k?`[${PDU_MAP[k]}]`:'';
+}
+function setContent(t){
+  sim.content=t;
+  pktEl.querySelector('.pc').textContent=t.length>28?t.slice(0,25)+'…':t;
+}
+function moveTo(el){
+  const wr=simWrap.getBoundingClientRect(),lr=el.getBoundingClientRect();
+  pktEl.style.transform=`translate(-50%,-50%) translate(${lr.left-wr.left+lr.width/2}px,${lr.top-wr.top+lr.height/2}px)`;
+}
+function activate(stackEl,layerEl,cls='active'){
+  stackEl.querySelectorAll('.layer').forEach(e=>e.classList.remove('active','ack-hi','arp-hi','icmp-hi','frag-hi'));
+  layerEl.classList.add(cls);
+}
+function deactivateAll(){
+  document.querySelectorAll('.layer')
+    .forEach(e=>e.classList.remove('active','ack-hi','arp-hi','icmp-hi','frag-hi','final-glow'));
+}
+function visLayers(el){return[...el.querySelectorAll('.layer')].filter(e=>!e.classList.contains('empty-layer'));}
+
+// ─── CONSTRUIR PILHAS ─────────────────────────────────────
+function buildStack(el,layers,activeCount){
+  const empty=layers.length-activeCount;
+  el.innerHTML='';
+  layers.forEach((l,i)=>{
+    const isEmpty=i<empty;
+    const div=document.createElement('div');
+    div.className='layer'+(isEmpty?' empty-layer':'');
+    if(!isEmpty){
+      div.dataset.layer=l.name; div.dataset.lv=l.lv;
+      div.innerHTML=`<span class="icon">${l.icon}</span>
+        <div class="linfo"><div class="lname">${l.name}</div><div class="ldev">${l.dev}</div></div>
+        <span class="pdu-b">${l.pdu}</span>`;
+      div.addEventListener('click',onLayerClick);
+    }
+    el.appendChild(div);
+  });
+}
+function initialize(){
+  M=MODELS[modelSel.value];
+  const L=M.layers;
+  buildStack(elClient,L,L.length);
+  buildStack(elRtA,L,M.routerLayers);
+  buildStack(elDce,L,M.dceLayers);
+  buildStack(elRtB,L,M.routerLayers);
+  buildStack(elServer,L,L.length);
+  setTimeout(drawDiagram,60);
+  reset();
+}
+
+// ─── DIAGRAMA ──────────────────────────────────────────
+function drawDiagram(){
+  const diag=$('net-diag');if(!diag)return;
+  const dR=diag.getBoundingClientRect();
+  const stacks=[elClient,elRtA,elDce,elRtB,elServer];
+  const xs=stacks.map(s=>{const r=s.getBoundingClientRect();return r.left-dR.left+r.width/2;});
+  const Y=20;
+  const setLine=(id,x1,x2)=>{const l=$(id);l.setAttribute('x1',x1);l.setAttribute('x2',x2);l.setAttribute('y1',Y);l.setAttribute('y2',Y);};
+  setLine('nl-lan1',xs[0],xs[1]); setLine('nl-wan1',xs[1],xs[2]);
+  setLine('nl-wan2',xs[2],xs[3]); setLine('nl-lan2',xs[3],xs[4]);
+  [['lbl-c',xs[0]],['lbl-ra',xs[1]],['lbl-dce',xs[2]],['lbl-rb',xs[3]],['lbl-s',xs[4]]]
+    .forEach(([id,x])=>{const e=$(id);if(e)e.style.left=x+'px';});
+}
+function animDot(fi,ti,color='#ffc107'){
+  const diag=$('net-diag'),dot=$('net-dot');if(!diag||!dot)return;
+  const dR=diag.getBoundingClientRect();
+  const stacks=[elClient,elRtA,elDce,elRtB,elServer];
+  const x1=stacks[fi].getBoundingClientRect().left-dR.left+stacks[fi].getBoundingClientRect().width/2;
+  const x2=stacks[ti].getBoundingClientRect().left-dR.left+stacks[ti].getBoundingClientRect().width/2;
+  dot.style.background=color;dot.style.display='block';dot.style.transition='none';dot.style.left=x1+'px';
+  setTimeout(()=>{dot.style.transition=`left ${MOVE}ms linear`;dot.style.left=x2+'px';},30);
+  setTimeout(()=>{dot.style.display='none';},MOVE+100);
+}
+
+// ─── RESET ────────────────────────────────────────────
+function reset(keepLog=false){
+  sim={running:false,paused:false,hovered:false,res:null,headers:{},content:''};
+  deactivateAll(); pktEl.style.opacity='0'; pktEl.className='';
+  pktEl.querySelector('.pc').textContent='Dados';
+  pktEl.querySelector('.pp').textContent='';
+  $('net-dot').style.display='none';
+  if(!keepLog)clearLog(); phase(null); toggleCtrl(false);
+}
+
+// ─── INFORMAÇÕES DA CAMADA ───────────────────────────────────────
+function onLayerClick(e){
+  const ld=M.layers.find(l=>l.name===e.currentTarget.dataset.layer);if(!ld)return;
+  $('ip-title').textContent=ld.name;$('ip-desc').textContent=ld.desc;
+  $('ip-dev').textContent=ld.dev;$('ip-pdu').textContent='PDU: '+ld.pdu;
+  $('ip-role').textContent=ld.role;
+  $('ip-protos').innerHTML=(ld.protos||[]).map(p=>`<span class="chip">${p}</span>`).join('');
+  infoPanel.classList.add('open');
+}
+
+// ─── INSPETOR ────────────────────────────────────────
+function showInspector(){
+  let t=`PDU ATUAL:\n  "${sim.content}"\n\n`;
+  const keys=Object.keys(sim.headers).sort((a,b)=>(parseInt(b)||99)-(parseInt(a)||99));
+  for(const k of keys){t+=`── ${k} ──\n`;for(const [hk,hv] of Object.entries(sim.headers[k]))t+=`   ${hk}: ${hv}\n`;}
+  $('insp-content').textContent=t||'Nenhum cabeçalho.';inspPanel.classList.add('open');
+}
+
+// ─── REMOVER CABEÇALHO ────────────────────────────────────────
+function stripHdr(content,idx,sc){
+  const lname=M.layers[idx].name;let c=content;
+  if(sim.headers[lname]){
+    const h=Object.values(sim.headers[lname])[0]||'';
+    const t=sc.trailers[idx]||'';
+    if(h&&c.startsWith(h))c=c.slice(h.length);
+    if(t&&c.endsWith(t))c=c.slice(0,-t.length);
+    delete sim.headers[lname];
+  }
+  return c;
+}
+
+// ══════════════════════════════════════════════════════
+// FLUXO PRINCIPAL
+// ══════════════════════════════════════════════════════
+async function runFlow(sc,isResp=false){
+  sim.headers={};
+  const fromEl=isResp?elServer:elClient,toEl=isResp?elClient:elServer;
+  const rt1El=isResp?elRtB:elRtA,rt2El=isResp?elRtA:elRtB;
+  let content=sc.initialData;
+  setContent(content); pktEl.className=sc.cls||'';
+  const fromVis=visLayers(fromEl),toVis=visLayers(toEl),
+        rt1Vis=visLayers(rt1El).reverse(),dceVis=visLayers(elDce).reverse(),
+        rt2Vis=visLayers(rt2El).reverse();
+  const dlName=M.layers.find(l=>l.name.includes('Enlace')||l.name.includes('Acesso'))?.name||'';
+  const phyName=M.layers.find(l=>l.name.includes('Físico'))?.name||M.layers.at(-1).name;
+
+  moveTo(fromVis[0]);await new Promise(r=>setTimeout(r,80));pktEl.style.opacity='1';
+
+  // ENCAPSULAMENTO
+  phase('ph-enc');
+  for(let i=0;i<fromVis.length;i++){
+    if(!sim.running)return false;
+    const le=fromVis[i],ln=M.layers[i].name;
+    activate(fromEl,le);moveTo(le);setPDU(ln);
+    log(`${isResp?'🖥 Servidor':'💻 Cliente'} [${ln}]: ${sc.encLogs[i]}`);
+    await new Promise(r=>setTimeout(r,MOVE));
+    const hd=sc.headers[i];
+    if(hd&&Object.keys(hd).length){content=Object.values(hd)[0]+content+(sc.trailers[i]||'');sim.headers[ln]=hd;}
+    setContent(content);await wait();le.classList.remove('active');
+  }
+
+  // Cliente→Rt1
+  phase('ph-net');
+  log(`📡 [LAN] ${isResp?'Servidor':'Cliente'} → ${isResp?'Roteador-B':'Roteador-A'}`, 'info');
+  fromVis.at(-1).classList.add('active');
+  animDot(isResp?4:0,isResp?3:1,'#ffc107');
+  moveTo(rt1Vis[0]);await new Promise(r=>setTimeout(r,MOVE));fromVis.at(-1).classList.remove('active');
+
+  // Rt1 desencapsula
+  for(let i=0;i<rt1Vis.length;i++){
+    if(!sim.running)return false;
+    const le=rt1Vis[i],ln=le.dataset.layer;
+    activate(rt1El,le);moveTo(le);setPDU(ln);
+    await new Promise(r=>setTimeout(r,MOVE));
+    if(ln===phyName) log(`🔀 ${isResp?'Roteador-B':'Roteador-A'} [${ln}]: recepção de bits`);
+    else if(ln===dlName){
+      if(errChk.checked&&!isResp){pktEl.classList.add('corrupted');log('⛔ ERRO FCS — quadro descartado!','error');await new Promise(r=>setTimeout(r,1200));return false;}
+      if(sim.headers[dlName]){const hs=Object.values(sim.headers[dlName])[0]||'';const ti=M.layers.findIndex(l=>l.name===dlName);const tr=sc.trailers[ti]||'';if(hs&&content.startsWith(hs))content=content.slice(hs.length);if(tr&&content.endsWith(tr))content=content.slice(0,-tr.length);delete sim.headers[dlName];}
+      log(`🔀 ${isResp?'Roteador-B':'Roteador-A'} [${ln}]: FCS OK, MAC removido`);
+    } else log(`🔀 ${isResp?'Roteador-B':'Roteador-A'} [${ln}]: roteamento IP, TTL--`,'warn');
+    setContent(content);await wait();if(i<rt1Vis.length-1)le.classList.remove('active');
+  }
+  // Rt1 re-encapsula
+  log(`🔀 ${isResp?'Roteador-B':'Roteador-A'}: novo quadro WAN → DCE`,'warn');
+  for(let i=rt1Vis.length-2;i>=0;i--){
+    if(!sim.running)return false;
+    const le=rt1Vis[i],ln=le.dataset.layer;
+    activate(rt1El,le);moveTo(le);setPDU(ln);
+    if(ln===dlName){const nH={'M':`[ETH→DCE]|`};const ti=M.layers.findIndex(l=>l.name===dlName);content=nH['M']+content+(sc.trailers[ti]||'');sim.headers[dlName]=nH;log(`🔀 [${ln}]: novo quadro ETH→DCE`);}
+    setContent(content);await new Promise(r=>setTimeout(r,MOVE));await wait();le.classList.remove('active');
+  }
+  rt1Vis.at(-1).classList.remove('active');
+
+  // Rt1→DCE
+  log(`📡 [WAN] ${isResp?'Roteador-B':'Roteador-A'} → DCE`,'info');
+  rt1Vis[0].classList.add('active');
+  animDot(isResp?3:1,2,'#9c27b0');
+  moveTo(dceVis[0]);await new Promise(r=>setTimeout(r,MOVE));rt1Vis[0].classList.remove('active');
+
+  // DCE apenas L1
+  for(const le of dceVis){
+    if(!sim.running)return false;
+    activate(elDce,le);moveTo(le);setPDU(le.dataset.layer);
+    log(`📟 DCE [L1]: regeneração de sinal digital↔analógico`,'dce');
+    await new Promise(r=>setTimeout(r,MOVE));await wait();le.classList.remove('active');
+  }
+
+  // DCE→Rt2
+  log(`📡 [WAN] DCE → ${isResp?'Roteador-A':'Roteador-B'}`,'info');
+  dceVis[0].classList.add('active');
+  animDot(2,isResp?1:3,'#9c27b0');
+  moveTo(rt2Vis[0]);await new Promise(r=>setTimeout(r,MOVE));dceVis[0].classList.remove('active');
+
+  // Rt2 desencapsula + re-encapsula
+  for(let i=0;i<rt2Vis.length;i++){
+    if(!sim.running)return false;
+    const le=rt2Vis[i],ln=le.dataset.layer;
+    activate(rt2El,le);moveTo(le);setPDU(ln);
+    await new Promise(r=>setTimeout(r,MOVE));
+    if(ln===phyName) log(`🔀 ${isResp?'Roteador-A':'Roteador-B'} [${ln}]: recepção do DCE`);
+    else if(ln===dlName){if(sim.headers[dlName]){const hs=Object.values(sim.headers[dlName])[0]||'';const ti=M.layers.findIndex(l=>l.name===dlName);const tr=sc.trailers[ti]||'';if(hs&&content.startsWith(hs))content=content.slice(hs.length);if(tr&&content.endsWith(tr))content=content.slice(0,-tr.length);delete sim.headers[dlName];}log(`🔀 [${ln}]: ETH WAN removido`);}
+    else log(`🔀 ${isResp?'Roteador-A':'Roteador-B'} [${ln}]: IP dst=${isResp?'Cliente':'Servidor'}, LAN`,'warn');
+    setContent(content);await wait();if(i<rt2Vis.length-1)le.classList.remove('active');
+  }
+  log(`🔀 ${isResp?'Roteador-A':'Roteador-B'}: novo quadro LAN → ${isResp?'Cliente':'Servidor'}`,'warn');
+  for(let i=rt2Vis.length-2;i>=0;i--){
+    if(!sim.running)return false;
+    const le=rt2Vis[i],ln=le.dataset.layer;
+    activate(rt2El,le);moveTo(le);setPDU(ln);
+    if(ln===dlName){const nH={'M':`[ETH→${isResp?'Cliente':'Servidor'}]|`};const ti=M.layers.findIndex(l=>l.name===dlName);content=nH['M']+content+(sc.trailers[ti]||'');sim.headers[dlName]=nH;log(`🔀 [${ln}]: novo quadro ETH→${isResp?'Cliente':'Servidor'}`);}
+    setContent(content);await new Promise(r=>setTimeout(r,MOVE));await wait();le.classList.remove('active');
+  }
+  rt2Vis.at(-1).classList.remove('active');
+
+  // Rt2→Receptor
+  log(`📡 [LAN] ${isResp?'Roteador-A':'Roteador-B'} → ${isResp?'Cliente':'Servidor'}`,'info');
+  rt2Vis[0].classList.add('active');
+  animDot(isResp?1:3,isResp?0:4,'#ffc107');
+  moveTo(toVis.at(-1));await new Promise(r=>setTimeout(r,MOVE));rt2Vis[0].classList.remove('active');
+
+  // DESENCAPSULAMENTO
+  phase('ph-dec');
+  for(let i=fromVis.length-1;i>=0;i--){
+    if(!sim.running)return false;
+    const le=toVis[i],ln=M.layers[i].name;
+    activate(toEl,le);moveTo(le);setPDU(ln);
+    log(`${isResp?'💻 Cliente':'🖥 Servidor'} [${ln}]: ${sc.decLogs[i]}`);
+    await new Promise(r=>setTimeout(r,MOVE));
+    content=stripHdr(content,i,sc);setContent(content);
+    await wait();if(i!==0)le.classList.remove('active');
+  }
+  return true;
+}
+
+// ─── ACK (realista, todas as camadas) ──────────────────────
+async function runAck(sc){
+  phase('ph-ack');
+  log('↩ TCP ACK: caminho completo Servidor→Cliente','ack');
+  pktEl.classList.add('ackpkt');
+  const tIdx=M.layers.findIndex(l=>l.name.includes('Transporte'));
+  if(tIdx<0){pktEl.classList.remove('ackpkt');return;}
+  const srvVis=visLayers(elServer),rtBVis=visLayers(elRtB).reverse(),
+        dceVis=visLayers(elDce).reverse(),rtAVis=visLayers(elRtA).reverse(),
+        cliVis=visLayers(elClient);
+  const dlName=M.layers.find(l=>l.name.includes('Enlace')||l.name.includes('Acesso'))?.name||'';
+  const phyName=M.layers.find(l=>l.name.includes('Físico'))?.name||M.layers.at(-1).name;
+  setContent('[TCP ACK]');pktEl.style.opacity='1';
+  log('🖥 Servidor [L4]: gera TCP ACK','ack');moveTo(srvVis[tIdx]);await new Promise(r=>setTimeout(r,MOVE));
+  for(let i=tIdx;i<srvVis.length;i++){
+    if(!sim.running)return;
+    activate(elServer,srvVis[i],'ack-hi');moveTo(srvVis[i]);setPDU(M.layers[i].name);
+    log(`🖥 Servidor [${M.layers[i].name}]: encapsula ACK`,'ack');
+    await new Promise(r=>setTimeout(r,MOVE));await wait();srvVis[i].classList.remove('ack-hi');
+  }
+  srvVis.at(-1).classList.add('ack-hi');animDot(4,3,'#f06292');moveTo(rtBVis[0]);
+  await new Promise(r=>setTimeout(r,MOVE));srvVis.at(-1).classList.remove('ack-hi');
+  for(let i=0;i<rtBVis.length;i++){
+    if(!sim.running)return;
+    activate(elRtB,rtBVis[i],'ack-hi');moveTo(rtBVis[i]);setPDU(rtBVis[i].dataset.layer);
+    const ln=rtBVis[i].dataset.layer;
+    if(ln===phyName)log('🔀 Roteador-B: recepção ACK','ack');
+    else if(ln===dlName)log('🔀 Roteador-B: FCS OK, roteamento para Cliente','ack');
+    else log('🔀 Roteador-B: IP→Cliente, próximo salto DCE','ack');
+    await new Promise(r=>setTimeout(r,MOVE));await wait();rtBVis[i].classList.remove('ack-hi');
+  }
+  for(let i=rtBVis.length-2;i>=0;i--){activate(elRtB,rtBVis[i],'ack-hi');moveTo(rtBVis[i]);await new Promise(r=>setTimeout(r,MOVE*0.7));rtBVis[i].classList.remove('ack-hi');}
+  rtBVis.at(-1).classList.remove('ack-hi');
+  rtBVis[0].classList.add('ack-hi');animDot(3,2,'#9c27b0');moveTo(dceVis[0]);await new Promise(r=>setTimeout(r,MOVE));rtBVis[0].classList.remove('ack-hi');
+  for(const le of dceVis){activate(elDce,le,'ack-hi');moveTo(le);log('📟 DCE: regeneração ACK','dce');await new Promise(r=>setTimeout(r,MOVE));await wait();le.classList.remove('ack-hi');}
+  dceVis[0].classList.add('ack-hi');animDot(2,1,'#9c27b0');moveTo(rtAVis[0]);await new Promise(r=>setTimeout(r,MOVE));dceVis[0].classList.remove('ack-hi');
+  for(let i=0;i<rtAVis.length;i++){
+    if(!sim.running)return;
+    activate(elRtA,rtAVis[i],'ack-hi');moveTo(rtAVis[i]);
+    const ln=rtAVis[i].dataset.layer;
+    if(ln===phyName)log('🔀 Roteador-A: ACK do DCE','ack');
+    else if(ln===dlName)log('🔀 Roteador-A: ETH removido, roteamento→Cliente','ack');
+    else log('🔀 Roteador-A: IP→Cliente LAN','ack');
+    await new Promise(r=>setTimeout(r,MOVE));await wait();rtAVis[i].classList.remove('ack-hi');
+  }
+  for(let i=rtAVis.length-2;i>=0;i--){activate(elRtA,rtAVis[i],'ack-hi');moveTo(rtAVis[i]);await new Promise(r=>setTimeout(r,MOVE*0.7));rtAVis[i].classList.remove('ack-hi');}
+  rtAVis.at(-1).classList.remove('ack-hi');
+  rtAVis[0].classList.add('ack-hi');animDot(1,0,'#f06292');moveTo(cliVis.at(-1));
+  await new Promise(r=>setTimeout(r,MOVE));rtAVis[0].classList.remove('ack-hi');
+  for(let i=cliVis.length-1;i>=tIdx;i--){
+    if(!sim.running)return;
+    activate(elClient,cliVis[i],'ack-hi');moveTo(cliVis[i]);setPDU(M.layers[i].name);
+    if(i===tIdx)log('💻 Cliente [L4]: ✅ ACK recebido!','success');
+    else log(`💻 Cliente [${M.layers[i].name}]: remove cabeçalho`,'ack');
+    await new Promise(r=>setTimeout(r,MOVE));await wait();cliVis[i].classList.remove('ack-hi');
+  }
+  log('✅ ACK concluído!','success');
+  pktEl.style.opacity='0';pktEl.classList.remove('ackpkt');
+}
+
+// ─── HANDSHAKE TCP ────────────────────────────────────
+async function runHandshake(){
+  phase('ph-syn');log('── Handshake TCP de 3 vias ──','info');
+  const ti=M.layers.findIndex(l=>l.name.includes('Transporte'));if(ti<0)return;
+  const cL4=visLayers(elClient)[ti],sL4=visLayers(elServer)[ti];
+  pktEl.classList.add('ctrl');pktEl.querySelector('.pp').textContent='';
+  const steps=[
+    {from:cL4,to:sL4,fi:0,ti:4,txt:'[SYN]',msg:'Cliente→Servidor: SYN'},
+    {from:sL4,to:cL4,fi:4,ti:0,txt:'[SYN-ACK]',msg:'Servidor→Cliente: SYN-ACK'},
+    {from:cL4,to:sL4,fi:0,ti:4,txt:'[ACK]',msg:'Cliente→Servidor: ACK → conectado!'},
+  ];
+  for(const s of steps){
+    if(!sim.running)return;
+    moveTo(s.from);pktEl.querySelector('.pc').textContent=s.txt;pktEl.style.opacity='1';
+    await wait();animDot(s.fi,s.ti,'#6610f2');moveTo(s.to);log(s.msg,'info');
+    await new Promise(r=>setTimeout(r,MOVE));
+  }
+  log('✅ TCP estabelecido!','success');pktEl.style.opacity='0';pktEl.classList.remove('ctrl');
+}
+
+// ══════════════════════════════════════════════════════
+// CENÁRIO: ARP — Address Resolution Protocol
+// ══════════════════════════════════════════════════════
+async function runARP(stopAtEnd=true){
+  reset();sim.running=true;toggleCtrl(true);clearLog();
+  scenarioName='ARP — Resolução IP→MAC';
+  logBadge.textContent='Cenário: ARP';
+  log('🔎 === ARP: Address Resolution Protocol ===','arp');
+  log('Situação: o Cliente quer enviar um pacote ao Roteador-A, mas não conhece o MAC dele','info');
+  log('ARP opera entre L2 e L3: broadcast Ethernet para FF:FF:FF:FF:FF:FF','arp');
+  try{
+    const cliVis=visLayers(elClient);
+    const rtAVis=visLayers(elRtA).reverse();
+    const dlIdx=M.layers.findIndex(l=>l.name.includes('Enlace')||l.name.includes('Acesso'));
+    const netIdx=M.layers.findIndex(l=>l.name.includes('Rede')||l.name.includes('Internet'));
+
+    phase('ph-arp');
+    pktEl.className='arppkt';pktEl.querySelector('.pp').textContent='[ARP]';
+
+    log('💻 Cliente [L3 Rede]: preciso enviar para 192.168.1.1 (Roteador-A) — MAC desconhecido!','arp');
+    if(netIdx>=0){activate(elClient,cliVis[netIdx],'arp-hi');moveTo(cliVis[netIdx]);}
+    pktEl.style.opacity='1';setContent('ARP: quem tem 192.168.1.1?');
+    await wait();if(netIdx>=0)cliVis[netIdx].classList.remove('arp-hi');
+
+    log('💻 Cliente [L2 Enlace]: constrói ARP Request — broadcast FF:FF:FF:FF:FF:FF','arp');
+    if(dlIdx>=0){activate(elClient,cliVis[dlIdx],'arp-hi');moveTo(cliVis[dlIdx]);}
+    setContent('[ARP REQ] quem tem 192.168.1.1?');
+    await new Promise(r=>setTimeout(r,MOVE));await wait();
+    if(dlIdx>=0)cliVis[dlIdx].classList.remove('arp-hi');
+
+    log('💻 Cliente [L1 Físico]: transmite ARP Request em broadcast no segmento LAN','arp');
+    if(cliVis.length>0){activate(elClient,cliVis.at(-1),'arp-hi');moveTo(cliVis.at(-1));}
+    await new Promise(r=>setTimeout(r,MOVE));await wait();
+    cliVis.at(-1).classList.remove('arp-hi');
+
+    log('📡 [LAN BROADCAST] ARP Request → todos os nós do segmento','arp');
+    animDot(0,1,'#6a1b9a');moveTo(rtAVis[0]);
+    await new Promise(r=>setTimeout(r,MOVE));
+
+    log('🔀 Roteador-A [L1]: recebe o quadro broadcast','arp');
+    activate(elRtA,rtAVis[0],'arp-hi');moveTo(rtAVis[0]);
+    await new Promise(r=>setTimeout(r,MOVE));await wait();rtAVis[0].classList.remove('arp-hi');
+
+    if(rtAVis.length>1){
+      log('🔀 Roteador-A [L2]: lê ARP Request — IP solicitado = 192.168.1.1 = EU!','arp');
+      activate(elRtA,rtAVis[1],'arp-hi');moveTo(rtAVis[1]);
+      setContent('[ARP REQ] quem tem 192.168.1.1?');
+      await new Promise(r=>setTimeout(r,MOVE));await wait();rtAVis[1].classList.remove('arp-hi');
+    }
+    if(rtAVis.length>2){
+      log('🔀 Roteador-A [L3]: verifica IP — confirmado, preparo ARP Reply','arp');
+      activate(elRtA,rtAVis[2],'arp-hi');moveTo(rtAVis[2]);
+      await new Promise(r=>setTimeout(r,MOVE));await wait();rtAVis[2].classList.remove('arp-hi');
+    }
+
+    log('🔀 Roteador-A [L2]: constrói ARP Reply — MAC src: AA:BB:CC:DD:EE:01 → Cliente','arp');
+    if(rtAVis.length>1){activate(elRtA,rtAVis[1],'arp-hi');moveTo(rtAVis[1]);}
+    setContent('[ARP REPLY] 192.168.1.1 está em AA:BB:CC:DD:EE:01');
+    await new Promise(r=>setTimeout(r,MOVE));await wait();
+    if(rtAVis.length>1)rtAVis[1].classList.remove('arp-hi');
+
+    log('🔀 Roteador-A [L1]: transmite ARP Reply (unicast) → Cliente','arp');
+    activate(elRtA,rtAVis[0],'arp-hi');moveTo(rtAVis[0]);
+    await new Promise(r=>setTimeout(r,MOVE));await wait();rtAVis[0].classList.remove('arp-hi');
+
+    animDot(1,0,'#6a1b9a');moveTo(cliVis.at(-1));
+    await new Promise(r=>setTimeout(r,MOVE));
+
+    log('💻 Cliente [L1]: recebe ARP Reply','arp');
+    activate(elClient,cliVis.at(-1),'arp-hi');moveTo(cliVis.at(-1));
+    await new Promise(r=>setTimeout(r,MOVE));await wait();cliVis.at(-1).classList.remove('arp-hi');
+
+    if(dlIdx>=0){
+      log('💻 Cliente [L2]: lê MAC do Roteador-A = AA:BB:CC:DD:EE:01','arp');
+      activate(elClient,cliVis[dlIdx],'arp-hi');moveTo(cliVis[dlIdx]);
+      setContent('[ARP REPLY] 192.168.1.1→AA:BB:CC:DD:EE:01');
+      await new Promise(r=>setTimeout(r,MOVE));await wait();cliVis[dlIdx].classList.remove('arp-hi');
+    }
+    if(netIdx>=0){
+      log('💻 Cliente [L3]: cache ARP atualizado — 192.168.1.1 → AA:BB:CC:DD:EE:01','arp');
+      log('💻 Cliente [L3]: agora posso construir o quadro Ethernet com o MAC correto! ✅','success');
+      activate(elClient,cliVis[netIdx],'arp-hi');moveTo(cliVis[netIdx]);
+      await new Promise(r=>setTimeout(r,MOVE));await wait();cliVis[netIdx].classList.remove('arp-hi');
+    }
+
+    elClient.children[0]?.classList.add('final-glow');
+    log('✅ ARP concluído! MAC resolvido. O Cliente pode agora enviar pacotes IP ao Roteador-A.','success');
+    log('ℹ️  Nota: ARP é local ao segmento LAN. Para alcançar servidores remotos,','info');
+    log('    o Cliente resolve apenas o MAC do gateway (Roteador-A), não o do Servidor final.','info');
+  }catch(e){log('⛔ Erro: '+e.message,'error');console.error(e);}
+  finally{
+  if(stopAtEnd){
+    sim.running=false;
+    toggleCtrl(false);
+  }
+  pktEl.style.opacity='0';
+}
+}
+
+// ══════════════════════════════════════════════════════
+// CENÁRIO: ICMP PING
+// ══════════════════════════════════════════════════════
+async function runICMP(mode='ping'){
+  reset();sim.running=true;toggleCtrl(true);clearLog();
+  scenarioName=mode==='traceroute'?'Traceroute (ICMP TTL)':'ICMP Ping';
+  logBadge.textContent='Cenário: '+scenarioName;
+  const isTrace=mode==='traceroute';
+  log(`📶 === ${scenarioName} ===`,'icmp');
+  if(isTrace) log('Traceroute: envia pacotes com TTL crescente (1,2,3…) — cada roteador responde com ICMP Time Exceeded','info');
+  else        log('ICMP Ping: Echo Request → Servidor, Echo Reply ← Servidor — usa L3 (sem TCP/UDP)','info');
+
+  try{
+    const cliVis=visLayers(elClient);
+    const rtAVis=visLayers(elRtA).reverse();
+    const dceVis=visLayers(elDce).reverse();
+    const rtBVis=visLayers(elRtB).reverse();
+    const srvVis=visLayers(elServer);
+    const netIdx=M.layers.findIndex(l=>l.name.includes('Rede')||l.name.includes('Internet'));
+    const dlIdx=M.layers.findIndex(l=>l.name.includes('Enlace')||l.name.includes('Acesso'));
+    const phyIdx=M.layers.length-1;
+
+    const ttlValues=isTrace?[1,2,3]:[64];
+    for(const ttl of ttlValues){
+      if(!sim.running)break;
+      phase('ph-icmp');
+      pktEl.className='icmppkt';
+      log(`\n📶 ICMP ${isTrace?`TTL=${ttl} (salto ${ttl})`:'Echo Request — TTL=64'}`,'icmp');
+
+      setContent(`[ICMP Echo Req TTL:${ttl}]`);pktEl.style.opacity='1';
+
+      log('💻 Cliente [L3 Rede]: constrói pacote ICMP Echo Request (SEM camada Transporte!)','icmp');
+      log('   ICMP é encapsulado diretamente em IP — usa Protocol ID=1','icmp');
+      if(netIdx>=0){activate(elClient,cliVis[netIdx],'icmp-hi');moveTo(cliVis[netIdx]);}
+      await new Promise(r=>setTimeout(r,MOVE));await wait();
+      if(netIdx>=0)cliVis[netIdx].classList.remove('icmp-hi');
+
+      if(dlIdx>=0){activate(elClient,cliVis[dlIdx],'icmp-hi');moveTo(cliVis[dlIdx]);}
+      log('💻 Cliente [L2]: quadro Ethernet → dst: MAC Roteador-A','icmp');
+      await new Promise(r=>setTimeout(r,MOVE));await wait();
+      if(dlIdx>=0)cliVis[dlIdx].classList.remove('icmp-hi');
+
+      activate(elClient,cliVis.at(-1),'icmp-hi');moveTo(cliVis.at(-1));
+      await new Promise(r=>setTimeout(r,MOVE));cliVis.at(-1).classList.remove('icmp-hi');
+      animDot(0,1,'#00838f');moveTo(rtAVis[0]);await new Promise(r=>setTimeout(r,MOVE));
+
+      for(let i=0;i<rtAVis.length;i++){
+        if(!sim.running)break;
+        activate(elRtA,rtAVis[i],'icmp-hi');moveTo(rtAVis[i]);
+        const ln=rtAVis[i].dataset.layer;
+        await new Promise(r=>setTimeout(r,MOVE));
+        if(ln.includes('Físico'))     log('🔀 Roteador-A [L1]: recepção','icmp');
+        else if(ln.includes('Enlace')||ln.includes('Acesso')) log('🔀 Roteador-A [L2]: MAC ok, remove ETH','icmp');
+        else{
+          if(isTrace&&ttl===1){
+            log('🔀 Roteador-A [L3]: TTL=1 → TTL vira 0! Descarta pacote + envia ICMP Time Exceeded','warn');
+            log('   Roteador-A envia ICMP Time Exceeded ao Cliente (src: 192.168.1.1)','icmp');
+            await wait();rtAVis[i].classList.remove('icmp-hi');
+            pktEl.className='icmppkt';setContent('[ICMP Time Exceeded src:Rt-A]');
+            activate(elRtA,rtAVis[Math.min(i,rtAVis.length-1)],'icmp-hi');
+            animDot(1,0,'#00838f');moveTo(cliVis[netIdx>=0?netIdx:0]);
+            await new Promise(r=>setTimeout(r,MOVE));rtAVis[Math.min(i,rtAVis.length-1)].classList.remove('icmp-hi');
+            log('💻 Cliente: recebe ICMP Time Exceeded de 192.168.1.1 (Roteador-A) — SALTO 1 identificado!','success');
+            await wait();break;
+          } else {
+            log(`🔀 Roteador-A [L3]: TTL=${ttl}→${ttl-1}, próximo salto: DCE`,'icmp');
+          }
+        }
+        await wait();rtAVis[i].classList.remove('icmp-hi');
+      }
+      if(isTrace&&ttl===1) continue;
+
+      for(let i=rtAVis.length-2;i>=0;i--){activate(elRtA,rtAVis[i],'icmp-hi');moveTo(rtAVis[i]);await new Promise(r=>setTimeout(r,MOVE*0.7));rtAVis[i].classList.remove('icmp-hi');}
+      rtAVis.at(-1).classList.remove('icmp-hi');
+      animDot(1,2,'#9c27b0');moveTo(dceVis[0]);await new Promise(r=>setTimeout(r,MOVE));
+      for(const le of dceVis){activate(elDce,le,'icmp-hi');moveTo(le);log('📟 DCE: regeneração sinal ICMP','dce');await new Promise(r=>setTimeout(r,MOVE));await wait();le.classList.remove('icmp-hi');}
+      animDot(2,3,'#9c27b0');moveTo(rtBVis[0]);await new Promise(r=>setTimeout(r,MOVE));
+
+      for(let i=0;i<rtBVis.length;i++){
+        if(!sim.running)break;
+        activate(elRtB,rtBVis[i],'icmp-hi');moveTo(rtBVis[i]);
+        const ln=rtBVis[i].dataset.layer;
+        await new Promise(r=>setTimeout(r,MOVE));
+        if(ln.includes('Físico'))     log('🔀 Roteador-B [L1]: recepção ICMP','icmp');
+        else if(ln.includes('Enlace')||ln.includes('Acesso')) log('🔀 Roteador-B [L2]: MAC ok','icmp');
+        else{
+          if(isTrace&&ttl===2){
+            log('🔀 Roteador-B [L3]: TTL=2→1→0! ICMP Time Exceeded → Cliente','warn');
+            await wait();rtBVis[i].classList.remove('icmp-hi');
+            pktEl.className='icmppkt';setContent('[ICMP Time Exceeded src:Rt-B]');
+            animDot(3,0,'#00838f');
+            await new Promise(r=>setTimeout(r,MOVE));
+            log('💻 Cliente: SALTO 2 identificado = Roteador-B (10.0.0.1)','success');
+            await wait();break;
+          } else log(`🔀 Roteador-B [L3]: TTL=${ttl}→${ttl-1}, dst=Servidor`,'icmp');
+        }
+        await wait();rtBVis[i].classList.remove('icmp-hi');
+      }
+      if(isTrace&&ttl===2) continue;
+
+      for(let i=rtBVis.length-2;i>=0;i--){activate(elRtB,rtBVis[i],'icmp-hi');moveTo(rtBVis[i]);await new Promise(r=>setTimeout(r,MOVE*0.7));rtBVis[i].classList.remove('icmp-hi');}
+      animDot(3,4,'#00838f');moveTo(srvVis.at(-1));await new Promise(r=>setTimeout(r,MOVE));
+
+      for(let i=srvVis.length-1;i>=netIdx&&i>=0;i--){
+        if(!sim.running)break;
+        activate(elServer,srvVis[i],'icmp-hi');moveTo(srvVis[i]);
+        const ln=M.layers[i].name;
+        if(ln.includes('Rede')||ln.includes('Internet'))
+          log('🖥 Servidor [L3]: recebe ICMP Echo Request, prepara Echo Reply','icmp');
+        await new Promise(r=>setTimeout(r,MOVE));await wait();srvVis[i].classList.remove('icmp-hi');
+      }
+
+      log('🖥 Servidor [L3]: envia ICMP Echo Reply (src:10.0.0.20, dst:192.168.1.10)','icmp');
+      pktEl.className='icmppkt';setContent('[ICMP Echo Reply TTL:64]');
+      animDot(4,0,'#00838f');
+      await new Promise(r=>setTimeout(r,MOVE));
+
+      if(!isTrace){
+        log('💻 Cliente [L3]: recebe Echo Reply! RTT calculado','icmp');
+        if(netIdx>=0){activate(elClient,cliVis[netIdx],'icmp-hi');moveTo(cliVis[netIdx]);await new Promise(r=>setTimeout(r,MOVE));await wait();cliVis[netIdx].classList.remove('icmp-hi');}
+        log('✅ Ping bem-sucedido! Host 10.0.0.20 alcançável','success');
+      } else if(ttl===3){
+        log('💻 Cliente: SALTO 3 = Servidor 10.0.0.20 — TRACEROUTE CONCLUÍDO!','success');
+        log('Resumo: Cliente→Roteador-A(192.168.1.1)→Roteador-B(10.0.0.1)→Servidor(10.0.0.20)','success');
+      }
+      await wait();
+    }
+    elClient.children[0]?.classList.add('final-glow');
+  }catch(e){log('⛔ Erro: '+e.message,'error');console.error(e);}
+  finally{sim.running=false;toggleCtrl(false);pktEl.style.opacity='0';}
+}
+
+// ══════════════════════════════════════════════════════
+// CENÁRIO: FRAGMENTAÇÃO IP
+// ══════════════════════════════════════════════════════
+async function runFragmentation(){
+  reset();sim.running=true;toggleCtrl(true);clearLog();
+  scenarioName='Fragmentação IP';
+  logBadge.textContent='Cenário: Fragmentação IP';
+  log('✂ === Fragmentação IP (RFC 791) ===','frag');
+  log('Situação: pacote IP grande (3000 bytes) atravessa link WAN com MTU=1500 bytes','info');
+  log('Roteador-A deve fragmentar o pacote em 2 fragmentos antes de enviá-lo ao DCE','warn');
+  try{
+    phase('ph-frag');
+    const cliVis=visLayers(elClient),rtAVis=visLayers(elRtA).reverse(),
+          dceVis=visLayers(elDce).reverse(),rtBVis=visLayers(elRtB).reverse(),
+          srvVis=visLayers(elServer);
+    const netIdx=M.layers.findIndex(l=>l.name.includes('Rede')||l.name.includes('Internet'));
+    const dlIdx=M.layers.findIndex(l=>l.name.includes('Enlace')||l.name.includes('Acesso'));
+
+    pktEl.className='fragpkt';setContent('[IP: 3000 bytes, DF=0]');pktEl.style.opacity='1';
+    log('💻 Cliente [L3]: constrói pacote IP de 3000 bytes (DF=0: fragmentação permitida)','frag');
+    if(netIdx>=0){activate(elClient,cliVis[netIdx],'frag-hi');moveTo(cliVis[netIdx]);}
+    await new Promise(r=>setTimeout(r,MOVE));await wait();
+    if(netIdx>=0)cliVis[netIdx].classList.remove('frag-hi');
+
+    if(dlIdx>=0){
+      log('💻 Cliente [L2]: quadro Ethernet (payload=3000B, MTU local=9000 jumbo) — ok','frag');
+      activate(elClient,cliVis[dlIdx],'frag-hi');moveTo(cliVis[dlIdx]);
+      await new Promise(r=>setTimeout(r,MOVE));await wait();cliVis[dlIdx].classList.remove('frag-hi');
+    }
+    activate(elClient,cliVis.at(-1),'frag-hi');moveTo(cliVis.at(-1));
+    await new Promise(r=>setTimeout(r,MOVE));cliVis.at(-1).classList.remove('frag-hi');
+
+    animDot(0,1,'#b71c1c');moveTo(rtAVis[0]);await new Promise(r=>setTimeout(r,MOVE));
+
+    for(let i=0;i<rtAVis.length;i++){
+      activate(elRtA,rtAVis[i],'frag-hi');moveTo(rtAVis[i]);
+      const ln=rtAVis[i].dataset.layer;
+      await new Promise(r=>setTimeout(r,MOVE));
+      if(ln.includes('Físico')) log('🔀 Roteador-A [L1]: recepção pacote do Cliente','frag');
+      else if(ln.includes('Enlace')||ln.includes('Acesso')) log('🔀 Roteador-A [L2]: ETH ok, payload=3000B','frag');
+      else{
+        log('🔀 Roteador-A [L3]: pacote=3000B, MTU link WAN=1500B → DEVO FRAGMENTAR!','warn');
+        log('   Cálculo: Frag1=1480B dados + 20B cab IP (offset=0, MF=1)','frag');
+        log('   Cálculo: Frag2=1500B dados + 20B cab IP (offset=185, MF=0)','frag');
+      }
+      await wait();rtAVis[i].classList.remove('frag-hi');
+    }
+
+    log('\n✂ FRAGMENTO 1/2: offset=0, MF=1, dados=1480B','frag');
+    pktEl.className='fragpkt';setContent('[FRAG 1/2 off=0 MF=1 1480B]');
+    if(netIdx>=0){activate(elRtA,rtAVis[Math.min(rtAVis.length-1,2)],'frag-hi');moveTo(rtAVis[Math.min(rtAVis.length-1,2)]);}
+    log('🔀 Roteador-A [L3]: constrói Frag1 — adiciona cabeçalho IP: offset=0, More Fragments=1','frag');
+    await new Promise(r=>setTimeout(r,MOVE));await wait();
+    if(netIdx>=0)rtAVis[Math.min(rtAVis.length-1,2)].classList.remove('frag-hi');
+
+    if(dlIdx>=0){
+      activate(elRtA,rtAVis[1],'frag-hi');moveTo(rtAVis[1]);
+      log('🔀 Roteador-A [L2]: quadro ETH para Frag1 (1500B = 1480B dados + 20B cab IP)','frag');
+      await new Promise(r=>setTimeout(r,MOVE));await wait();rtAVis[1].classList.remove('frag-hi');
+    }
+    activate(elRtA,rtAVis[0],'frag-hi');moveTo(rtAVis[0]);
+    animDot(1,2,'#b71c1c');
+    await new Promise(r=>setTimeout(r,MOVE));rtAVis[0].classList.remove('frag-hi');
+    for(const le of dceVis){activate(elDce,le,'frag-hi');moveTo(le);log('📟 DCE: Frag1 em trânsito','dce');await new Promise(r=>setTimeout(r,MOVE*0.8));await wait();le.classList.remove('frag-hi');}
+    animDot(2,3,'#b71c1c');
+    for(const le of rtBVis){activate(elRtB,le,'frag-hi');moveTo(le);await new Promise(r=>setTimeout(r,MOVE*0.8));await wait();le.classList.remove('frag-hi');}
+    animDot(3,4,'#b71c1c');moveTo(srvVis.at(-1));await new Promise(r=>setTimeout(r,MOVE));
+    if(netIdx>=0){
+      activate(elServer,srvVis[netIdx],'frag-hi');moveTo(srvVis[netIdx]);
+      log('🖥 Servidor [L3]: recebe Frag1 (off=0, MF=1) — salva no buffer, aguarda outros fragmentos…','frag');
+      await new Promise(r=>setTimeout(r,MOVE));await wait();srvVis[netIdx].classList.remove('frag-hi');
+    }
+
+    log('\n✂ FRAGMENTO 2/2: offset=185 (×8=1480B), MF=0, dados=1500B','frag');
+    pktEl.className='fragpkt';setContent('[FRAG 2/2 off=185 MF=0 1500B]');
+    activate(elRtA,rtAVis[Math.min(rtAVis.length-1,2)],'frag-hi');moveTo(rtAVis[Math.min(rtAVis.length-1,2)]);
+    log('🔀 Roteador-A [L3]: constrói Frag2 — offset=185, More Fragments=0 (último)','frag');
+    await new Promise(r=>setTimeout(r,MOVE));await wait();
+    rtAVis[Math.min(rtAVis.length-1,2)].classList.remove('frag-hi');
+
+    animate: {
+      animDot(1,2,'#b71c1c');
+      for(const le of dceVis){activate(elDce,le,'frag-hi');moveTo(le);log('📟 DCE: Frag2 em trânsito','dce');await new Promise(r=>setTimeout(r,MOVE*0.8));await wait();le.classList.remove('frag-hi');}
+      animDot(2,3,'#b71c1c');
+      for(const le of rtBVis){activate(elRtB,le,'frag-hi');moveTo(le);await new Promise(r=>setTimeout(r,MOVE*0.8));await wait();le.classList.remove('frag-hi');}
+      animDot(3,4,'#b71c1c');moveTo(srvVis.at(-1));await new Promise(r=>setTimeout(r,MOVE));
+    }
+
+    if(netIdx>=0){
+      activate(elServer,srvVis[netIdx],'frag-hi');moveTo(srvVis[netIdx]);
+      log('🖥 Servidor [L3]: recebe Frag2 (MF=0) — tenho todos os fragmentos, REMONTAGEM!','frag');
+      log('   Remonta: Frag1(0→1479) + Frag2(1480→2979) = pacote original 3000B ✅','frag');
+      await new Promise(r=>setTimeout(r,MOVE));await wait();srvVis[netIdx].classList.remove('frag-hi');
+    }
+    for(let i=netIdx-1;i>=0&&i>=0;i--){
+      if(!sim.running)break;
+      activate(elServer,srvVis[i],'frag-hi');moveTo(srvVis[i]);
+      log(`🖥 Servidor [${M.layers[i].name}]: pacote remontado entregue às camadas superiores`,'frag');
+      await new Promise(r=>setTimeout(r,MOVE));await wait();srvVis[i].classList.remove('frag-hi');
+    }
+
+    elServer.children[0]?.classList.add('final-glow');
+    log('✅ Fragmentação e remontagem concluídas!','success');
+    log('ℹ️  A remontagem ocorre SEMPRE no destinatário final, NUNCA nos roteadores intermediários','info');
+    log('ℹ️  Se um fragmento se perde, o destinatário descarta todos os fragmentos do datagrama','info');
+    log('ℹ️  IPv6 não permite fragmentação nos roteadores: usa Path MTU Discovery','warn');
+  }catch(e){log('⛔ Erro: '+e.message,'error');console.error(e);}
+  finally{sim.running=false;toggleCtrl(false);pktEl.style.opacity='0';}
+}
+
+// ─── CONSTRUTOR DE CENÁRIO ────────────────────────────────
+function mkSc(label,data,proto){
+  const isOSI=modelSel.value==='OSI';
+  const port=proto==='UDP'?53:443;
+  const sp=Math.floor(Math.random()*10000+49152);
+  if(isOSI)return{name:label,initialData:data,cls:'',
+    headers:[{},{},{},{[`${proto}(${port})`]:`[${proto} sp:${sp} dp:${port}]|`},
+             {'IP':`[IP src:192.168.1.10 dst:10.0.0.20 TTL:64]|`},
+             {'MAC':`[ETH src:Cliente dst:Rt-A]|`},{}],
+    trailers:['','','','','','|[FCS]',''],
+    encLogs:[`Gera ${proto==='UDP'?'DNS':'HTTP'}: "${data}"`,`Cifra${proto==='TCP'?' TLS':''}`,
+             `Sessão aberta`,`Encapsula em ${proto}: sp:${sp} dp:${port}`,
+             `Cab IP: src 192.168.1.10 dst 10.0.0.20 TTL=64`,
+             `Quadro ETH: src=Cliente dst=Rt-A, FCS`,`Bit → cabo LAN`],
+    decLogs:[`Entrega à app: "${data}"`,`Decifragem`,`Sessão ok`,
+             `Remonta ${proto} porta ${port}`,`IP ok, remove cab`,
+             `MAC ok, FCS ok, remove ETH`,`Sinal → bit → quadro`]};
+  else return{name:label,initialData:data,cls:'',
+    headers:[{[`${proto}`]:`[${proto} sp:${sp} dp:${port}]|`},
+             {'IP':`[IP src:192.168.1.10 dst:10.0.0.20 TTL:64]|`},
+             {'MAC':`[ETH src:Cliente dst:Rt-A]|`},{}],
+    trailers:['','','|[FCS]',''],
+    encLogs:[`Gera ${proto==='UDP'?'DNS':'HTTP'}: "${data}"`,
+             `TCP/UDP porta ${port}`,`Cab IP TTL=64`,`Quadro ETH + bit`],
+    decLogs:[`Entrega à app: "${data}"`,`Remonta ${proto}`,`IP ok`,`ETH+FCS ok`]};
+}
+
+// ─── EXECUTAR ÚNICO ───────────────────────────────────────
+async function runSingle(makeSc){
+  reset();sim.running=true;toggleCtrl(true);clearLog();
+  try{
+    const sc=makeSc();
+    scenarioName=sc.name;logBadge.textContent='Cenário: '+sc.name;
+    log('▶ '+sc.name,'info');
+    if(sc.pre)for(const fn of sc.pre){if(!sim.running)return;await fn();}
+    if(!sim.running)return;
+    const ok=await runFlow(sc,false);
+    if(!ok){log('⛔ Interrompido.','error');return;}
+    await runAck(sc);
+    if(sc.resp&&rtTog.checked&&sim.running){
+      log('── Resposta ──','info');
+      await runFlow(sc.resp,true);await runAck(sc.resp);
+    }
+    elServer.children[0]?.classList.add('final-glow');
+    log('✅ Concluído!','success');phase('ph-dec');
+  }catch(e){log('⛔ Erro: '+e.message,'error');console.error(e);}
+  finally{sim.running=false;toggleCtrl(false);pktEl.style.opacity='0';}
+}
+
+// ─── CENÁRIO COMPLETO ────────────────────────────────────
+$('btn-full').addEventListener('click',async()=>{
+  reset();sim.running=true;toggleCtrl(true);clearLog();
+
+  scenarioName='Navegação Web Completa';
+  logBadge.textContent='Cenário: Navegação Web';
+
+  log('🌐 === Navegação Web Completa ===','info');
+
+  try{
+
+    phase('ph-arp');
+    log('── Fase 0: ARP ──','arp');
+
+    await runARP(false);
+    if(!sim.running)return;
+
+    reset(true);
+    sim.running=true;
+    toggleCtrl(true);
+
+    phase('ph-dns');
+    log('── Fase 1: DNS ──','info');
+
+    if(!await runFlow(mkSc('DNS','exemplo.com?','UDP'),false))return;
+
+    await runAck(mkSc('DNS','exemplo.com?','UDP'));
+
+    sim.running=true;
+    toggleCtrl(true);
+
+    pktEl.style.opacity='0';
+    await new Promise(r=>setTimeout(r,500));
+
+    await runHandshake();
+    if(!sim.running)return;
+
+    await new Promise(r=>setTimeout(r,300));
+
+    log('── Fase 3: HTTP GET ──','info');
+
+    const sc=mkSc('HTTP GET','GET /index.html HTTP/1.1','TCP');
+
+    if(!await runFlow(sc,false))return;
+
+    await runAck(sc);
+
+    sim.running=true;
+    toggleCtrl(true);
+
+    if(rtTog.checked && sim.running){
+
+      log('── Fase 5: HTTP 200 OK ──','info');
+
+      const resp=mkSc('HTTP 200 OK','200 OK [HTML]','TCP');
+
+      await runFlow(resp,true);
+      await runAck(resp);
+
+      sim.running=true;
+      toggleCtrl(true);
+    }
+
+    elServer.children[0]?.classList.add('final-glow');
+
+    log('🎉 Navegação Web concluída!','success');
+
+  }
+  catch(e){
+    log('⛔ Erro: '+e.message,'error');
+    console.error(e);
+  }
+  finally{
+    sim.running=false;
+    toggleCtrl(false);
+    pktEl.style.opacity='0';
+  }
+});
+
+// ─── BOTÕES ──────────────────────────────────────────
+$('btn-web').addEventListener('click',()=>runSingle(()=>{
+  const sc=mkSc('HTTP Web','GET /index.html HTTP/1.1','TCP');
+  sc.pre=[()=>runHandshake()];sc.resp=mkSc('HTTP 200 OK','200 OK [HTML]','TCP');return sc;
+}));
+$('btn-dns').addEventListener('click',()=>runSingle(()=>mkSc('DNS','exemplo.com?','UDP')));
+$('btn-arp').addEventListener('click',runARP);
+$('btn-icmp').addEventListener('click',()=>runICMP('ping'));
+$('btn-tr').addEventListener('click',()=>runICMP('traceroute'));
+$('btn-frag').addEventListener('click',runFragmentation);
+
+btnPause.addEventListener('click',()=>{
+  if(!sim.running)return;
+  sim.paused=!sim.paused;
+  btnPause.textContent=sim.paused?'▶ Retomar':'⏸ Pausar';
+  btnStep.disabled=!sim.paused;if(!sim.paused)resolveWait();
+});
+btnStep.addEventListener('click',resolveWait);
+pktEl.addEventListener('mouseenter',()=>{if(sim.running&&!sim.paused)sim.hovered=true;});
+pktEl.addEventListener('mouseleave',()=>{sim.hovered=false;resolveWait();});
+pktEl.addEventListener('click',showInspector);
+$('close-info').addEventListener('click',()=>infoPanel.classList.remove('open'));
+$('close-insp').addEventListener('click',()=>inspPanel.classList.remove('open'));
+
+// ══════════════════════════════════════════════════════
+// QUIZ
+// ══════════════════════════════════════════════════════
+const QUESTIONS=[
+  // OSI
+  {cat:'ISO/OSI',q:'Quantas camadas tem o modelo ISO/OSI?',opts:['4','5','7','8'],ans:2,
+   exp:'O modelo ISO/OSI tem 7 camadas, do Físico (L1) à Aplicação (L7).'},
+  {cat:'ISO/OSI',q:'Qual camada OSI cuida do endereçamento lógico (IP) e do roteamento?',
+   opts:['L2 Enlace','L3 Rede','L4 Transporte','L5 Sessão'],ans:1,
+   exp:'A camada L3 Rede gerencia o endereçamento IP e o roteamento entre redes diferentes.'},
+  {cat:'ISO/OSI',q:'Qual é a PDU da camada 2 (Enlace)?',
+   opts:['Bit','Pacote','Quadro','Segmento'],ans:2,
+   exp:'Na camada 2 a PDU chama-se Quadro. Inclui cabeçalho MAC, payload e trailer FCS/CRC.'},
+  {cat:'ISO/OSI',q:'A camada 4 (Transporte) utiliza TCP para garantir:',
+   opts:['Velocidade máxima sem controle de erros','Entrega confiável com controle de fluxo e ACK','Apenas endereçamento IP','Cifragem dos dados'],ans:1,
+   exp:'TCP na camada 4 garante entrega confiável via handshake, números de sequência e ACK.'},
+  {cat:'ISO/OSI',q:'Qual camada OSI corresponde à camada "Internet" do modelo TCP/IP?',
+   opts:['L2 Enlace','L3 Rede','L4 Transporte','L7 Aplicação'],ans:1,
+   exp:'A camada Internet do TCP/IP corresponde exatamente à L3 Rede do OSI: ambas gerenciam IP.'},
+  {cat:'ISO/OSI',q:'A camada 6 (Apresentação) é responsável por:',
+   opts:['Roteamento entre redes','Tradução de formatos, cifragem TLS e compressão','Estabelecer sessões TCP','Transmissão de bits físicos'],ans:1,
+   exp:'A camada 6 traduz formatos de dados, gerencia cifragem/decifragem (TLS) e compressão.'},
+  {cat:'ISO/OSI',q:'Qual dispositivo opera principalmente na camada 3 (Rede)?',
+   opts:['Hub','Switch','Roteador','Repetidor'],ans:2,
+   exp:'O Roteador opera na camada 3: lê endereços IP, consulta tabelas de roteamento e encaminha pacotes.'},
+  // TCP/IP
+  {cat:'TCP/IP',q:'O modelo TCP/IP tem quantas camadas?',opts:['3','4','5','7'],ans:1,
+   exp:'O modelo TCP/IP tem 4 camadas: Acesso à Rede, Internet, Transporte e Aplicação.'},
+  {cat:'TCP/IP',q:'A camada "Acesso à Rede" do TCP/IP corresponde a quais camadas OSI?',
+   opts:['Apenas L1','Apenas L2','L1 + L2','L1 + L2 + L3'],ans:2,
+   exp:'A camada Acesso à Rede do TCP/IP incorpora OSI L1 (Físico) + L2 (Enlace).'},
+  {cat:'TCP/IP',q:'Qual protocolo de transporte é sem conexão e não garante a entrega?',
+   opts:['TCP','SCTP','UDP','PPP'],ans:2,
+   exp:'UDP é connectionless e não garante entrega ou ordem, mas é mais rápido. Usado por DNS, streaming.'},
+  // ARP
+  {cat:'ARP',q:'ARP (Address Resolution Protocol) serve para:',
+   opts:['Encontrar o caminho IP para uma rede remota','Traduzir um endereço IP no correspondente endereço MAC','Atribuir dinamicamente um endereço IP','Cifrar os pacotes em trânsito'],ans:1,
+   exp:'ARP traduz um endereço IP (L3) no correspondente MAC (L2) no segmento LAN local.'},
+  {cat:'ARP',q:'A ARP Request é enviada como:',
+   opts:['Unicast para o IP de destino','Multicast para todos os roteadores','Broadcast Ethernet FF:FF:FF:FF:FF:FF','Anycast para o gateway'],ans:2,
+   exp:'A ARP Request é um broadcast Ethernet: todo nó do segmento a recebe, mas só quem tem aquele IP responde.'},
+  {cat:'ARP',q:'Quando o Cliente quer enviar dados a um Servidor em outra rede, ARP resolve o MAC de:',
+   opts:['O Servidor de destino','O servidor DNS','O gateway padrão (Roteador)','O broadcast da rede'],ans:2,
+   exp:'ARP é local: o Cliente resolve o MAC do seu gateway (Roteador), não do Servidor remoto.'},
+  // ICMP
+  {cat:'ICMP',q:'ICMP opera em qual camada OSI?',
+   opts:['L2 Enlace','L3 Rede','L4 Transporte','L7 Aplicação'],ans:1,
+   exp:'ICMP é encapsulado diretamente em IP (Protocol ID=1) e opera na camada 3 Rede. Não usa TCP/UDP.'},
+  {cat:'ICMP',q:'O comando "ping" usa qual tipo de mensagem ICMP?',
+   opts:['ICMP Redirect','ICMP Time Exceeded','ICMP Echo Request / Echo Reply','ICMP Destination Unreachable'],ans:2,
+   exp:'Ping usa ICMP Echo Request (tipo 8) enviado ao destinatário, que responde com Echo Reply (tipo 0).'},
+  {cat:'ICMP',q:'No traceroute, o Roteador responde com "ICMP Time Exceeded" quando:',
+   opts:['O pacote é grande demais','O TTL do pacote chega a 0','O MAC de destino é desconhecido','A porta TCP está fechada'],ans:1,
+   exp:'O roteador decrementa o TTL; quando chega a 0, descarta o pacote e envia ICMP Time Exceeded à origem.'},
+  {cat:'ICMP',q:'O TTL (Time To Live) no traceroute é usado para:',
+   opts:['Medir a latência de cada salto','Limitar o número de conexões TCP','Identificar cada roteador no caminho fazendo-o responder','Fragmentar pacotes grandes'],ans:2,
+   exp:'Traceroute envia pacotes com TTL=1,2,3… Cada roteador que descarta (TTL=0) responde com sua identidade, revelando o caminho.'},
+  // FRAGMENTAÇÃO
+  {cat:'Fragmentação IP',q:'A fragmentação IP ocorre quando:',
+   opts:['O TTL chega a 0','O pacote excede a MTU do link seguinte','O servidor não responde ao ping','O MAC de destino não está na tabela ARP'],ans:1,
+   exp:'Se um pacote IP excede a MTU (Maximum Transmission Unit) da interface de saída, o roteador o fragmenta.'},
+  {cat:'Fragmentação IP',q:'Quem realiza a REMONTAGEM dos fragmentos IP?',
+   opts:['O primeiro roteador da rede','Cada roteador intermediário no caminho','Apenas o destinatário final','O servidor DNS'],ans:2,
+   exp:'A remontagem ocorre SOMENTE no destinatário final (RFC 791). Os roteadores intermediários não remontam.'},
+  {cat:'Fragmentação IP',q:'O flag "Don\'t Fragment" (DF=1) em um cabeçalho IP significa:',
+   opts:['O pacote pode ser fragmentado livremente','O roteador deve descartar e enviar ICMP "Fragmentation Needed" se o pacote for grande demais','O pacote já é um fragmento','O TTL está definido como 0'],ans:1,
+   exp:'Com DF=1, se o pacote excede a MTU o roteador o DESCARTA e envia ICMP Fragmentation Needed. Usado pelo Path MTU Discovery.'},
+  {cat:'Fragmentação IP',q:'IPv6 permite fragmentação nos roteadores intermediários?',
+   opts:['Sim, como IPv4','Não — usa Path MTU Discovery; só o emissor pode fragmentar','Apenas para pacotes com TTL>64','Sim, mas apenas em links WAN'],ans:1,
+   exp:'IPv6 NÃO permite fragmentação nos roteadores. O emissor usa Path MTU Discovery para determinar a MTU mínima do caminho.'},
+  // DCE/TOPOLOGIA
+  {cat:'Topologia WAN',q:'O DCE (Data Circuit-terminating Equipment) opera em qual camada OSI?',
+   opts:['L1 Físico','L2 Enlace','L3 Rede','L4 Transporte'],ans:0,
+   exp:'O DCE (modem, CSU/DSU) opera SOMENTE na L1 Físico: converte o sinal digital↔analógico no link WAN serial. Não lê IP nem MAC.'},
+  {cat:'Topologia WAN',q:'Na topologia Cliente→Roteador-A→DCE→Roteador-B→Servidor, o Roteador atualiza:',
+   opts:['Apenas o endereço IP de origem','O MAC de origem e destino a cada salto','O número de sequência TCP','O payload da aplicação'],ans:1,
+   exp:'A cada salto, o Roteador constrói um NOVO quadro Ethernet com novos endereços MAC (src=interface do roteador, dst=próximo nó). O IP permanece inalterado (apenas TTL decrementado).'},
+  {cat:'Topologia WAN',q:'Qual é a diferença entre um Roteador e um Switch na gestão dos pacotes?',
+   opts:['O Switch lê endereços IP, o Roteador lê MACs','O Roteador opera na L3 (IP), o Switch na L2 (MAC)','São equivalentes','O Switch pode fragmentar pacotes'],ans:1,
+   exp:'O Roteador opera na L3: lê IP, roteia entre redes diferentes, decrementa TTL. O Switch opera na L2: encaminhamento baseado na tabela de endereços MAC, transparente aos IPs.'},
+];
+
+let qIdx=0,qScore=0,qAnswered=false;
+const letters=['A','B','C','D'];
+
+function renderQuiz(){
+  if(qIdx>=QUESTIONS.length){showResult();return;}
+  const q=QUESTIONS[qIdx];
+  qAnswered=false;
+  $('q-next').style.display='none';
+  $('q-nav-info').textContent=`Questão ${qIdx+1} de ${QUESTIONS.length}`;
+  $('q-prog').style.width=`${(qIdx/QUESTIONS.length)*100}%`;
+  $('q-score').textContent=`${qScore}/${qIdx}`;
+  $('q-container').innerHTML=`
+    <span class="quiz-cat-badge">${q.cat}</span>
+    <div class="quiz-q">${q.q}</div>
+    <div class="quiz-opts">
+      ${q.opts.map((o,i)=>`
+        <div class="quiz-opt" id="qo-${i}" onclick="answerQ(${i})">
+          <span class="opt-letter">${letters[i]}</span>${o}
+        </div>`).join('')}
+    </div>
+    <div class="quiz-feedback" id="q-fb"></div>`;
+}
+
+window.answerQ=function(chosen){
+  if(qAnswered)return;
+  qAnswered=true;
+  const q=QUESTIONS[qIdx];
+  document.querySelectorAll('.quiz-opt').forEach(o=>o.classList.add('answered'));
+  const fb=$('q-fb');
+  if(chosen===q.ans){
+    qScore++;
+    $(`qo-${chosen}`).classList.add('correct');
+    fb.className='quiz-feedback show fb-ok';
+    fb.innerHTML=`✅ <strong>Correto!</strong> ${q.exp}`;
+  } else {
+    $(`qo-${chosen}`).classList.add('wrong');
+    $(`qo-${q.ans}`).classList.add('correct');
+    fb.className='quiz-feedback show fb-ko';
+    fb.innerHTML=`❌ <strong>Errado.</strong> ${q.exp}`;
+  }
+  $('q-score').textContent=`${qScore}/${qIdx+1}`;
+  $('q-next').style.display='block';
+};
+
+$('q-next').addEventListener('click',()=>{qIdx++;renderQuiz();});
+$('q-restart').addEventListener('click',()=>{qIdx=0;qScore=0;qAnswered=false;renderQuiz();});
+
+function showResult(){
+  const perc=Math.round((qScore/QUESTIONS.length)*100);
+  const g=perc>=90?{v:'10',c:'#28a745',m:'Excelente! Preparação ótima 🎉'}:
+           perc>=75?{v:'8',c:'#0056b3',m:'Muito bem! Alguma lacuna a preencher.'}:
+           perc>=60?{v:'6',c:'#fd7e14',m:'Suficiente. Revisar os capítulos fracos.'}:
+                    {v:'4',c:'#dc3545',m:'Insuficiente. Revisar todo o material.'};
+  $('q-prog').style.width='100%';
+  $('q-score').textContent=`${qScore}/${QUESTIONS.length}`;
+  $('q-container').innerHTML=`
+    <div class="quiz-result">
+      <div class="score-big" style="color:${g.c}">${perc}%</div>
+      <div class="grade" style="color:${g.c}">Nota: ${g.v}/10</div>
+      <p style="margin:8px 0">${g.m}</p>
+      <p style="margin-top:10px;color:#888;font-size:.78rem">Respostas corretas: ${qScore} / ${QUESTIONS.length}</p>
+      <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center">
+        ${Object.entries(QUESTIONS.reduce((acc,q,i)=>{acc[q.cat]=(acc[q.cat]||{tot:0,ok:0});acc[q.cat].tot++;if(i<qIdx)acc[q.cat].ok+=(q.ans===/* store answered: */q.ans?1:0);return acc;},{})).map(([cat])=>`<span class="chip">${cat}</span>`).join('')}
+      </div>
+    </div>`;
+  $('q-nav-info').textContent='Simulação concluída';
+  $('q-next').style.display='none';
+}
+
+// ─── EXPORTAR PDF ───────────────────────────────────────
+$('pdf-btn').addEventListener('click',()=>{
+  const ts=new Date().toLocaleString('pt-BR');
+  const mName=modelSel.value==='OSI'?'ISO/OSI (7 Camadas)':'TCP/IP (4 Camadas)';
+  const lRows=M.layers.map(l=>`<tr><td style="font-weight:700;color:#0046a8">L${l.id}</td><td>${l.name}</td><td>${l.pdu}</td><td>${(l.protos||[]).slice(0,3).join(', ')}</td></tr>`).join('');
+  const logRows=[...logEntries].reverse().map(e=>{const c={error:'#c0392b',success:'#1a7a3a',info:'#1a5276',warn:'#7d6608',ack:'#8e2060',dce:'#6c3483',icmp:'#006064',arp:'#4a148c',frag:'#7f0000'}[e.cls]||'#333';return`<tr><td style="color:#888;width:70px">${e.ts}</td><td style="color:${c}">${e.msg.replace(/</g,'&lt;')}</td></tr>`;}).join('');
+  const w=window.open('','_blank','width=840,height=950');
+  w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Relatório — ${scenarioName}</title>
+<style>body{font-family:Arial,sans-serif;margin:0;padding:22px 30px;color:#1a2030;}
+h1{color:#0046a8;border-bottom:3px solid #0046a8;padding-bottom:8px;font-size:1.35rem;}
+h2{color:#0056b3;font-size:1rem;margin-top:18px;}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:5px 18px;background:#f0f4ff;border:1px solid #c8d8f0;border-radius:7px;padding:11px 14px;margin:10px 0 16px;font-size:.83rem;}
+.meta b{color:#0046a8;}table{width:100%;border-collapse:collapse;margin-top:7px;font-size:.78rem;}
+th{background:#0046a8;color:#fff;padding:5px 9px;text-align:left;}
+td{padding:4px 9px;border-bottom:1px solid #e0e8f4;vertical-align:top;}
+tr:nth-child(even)td{background:#f7f9ff;}
+.box{background:#f7f9ff;border:1px solid #d0daf0;border-radius:6px;padding:10px 14px;font-size:.81rem;line-height:1.7;margin-top:7px;}
+.footer{margin-top:24px;font-size:.67rem;color:#888;text-align:center;border-top:1px solid #ddd;padding-top:9px;}
+@media print{button{display:none;}}</style></head><body>
+<h1>🔬 NetLab — Relatório de Simulação v5</h1>
+<div class="meta">
+  <div><b>Cenário:</b> ${scenarioName}</div><div><b>Modelo:</b> ${mName}</div>
+  <div><b>Data/Hora:</b> ${ts}</div><div><b>Erro FCS:</b> ${errChk.checked?'Sim':'Não'}</div>
+  <div><b>Ida e volta:</b> ${rtTog.checked?'Sim':'Não'}</div>
+  <div><b>Topologia:</b> Cliente → Roteador-A → DCE → Roteador-B → Servidor</div>
+</div>
+<h2>🗺 Topologia</h2>
+<div class="box">
+<b>Cliente</b> ←LAN→ <b>Roteador-A</b> (L1+L2+L3) ←WAN→ <b>DCE</b> (só L1: conversão de sinal) ←WAN→ <b>Roteador-B</b> (L1+L2+L3) ←LAN→ <b>Servidor</b><br>
+ARP resolve IP→MAC localmente. ICMP opera na L3. A fragmentação ocorre no Roteador se o pacote > MTU; a remontagem só no destinatário.
+</div>
+<h2>📐 Camadas ${mName}</h2>
+<table><thead><tr><th>Nível</th><th>Nome</th><th>PDU</th><th>Protocolos</th></tr></thead><tbody>${lRows}</tbody></table>
+<h2>📋 Log da Simulação</h2>
+<table><thead><tr><th>Hora</th><th>Evento</th></tr></thead><tbody>${logRows}</tbody></table>
+<div class="footer">Gerado por NetLab v5 — Simulador ISO/OSI &amp; TCP/IP</div>
+</body></html>`);
+  w.document.close();
+  setTimeout(()=>w.print(),500);
+});
+
+// ─── INICIALIZAÇÃO ────────────────────────────────────
+modelSel.addEventListener('change',initialize);
+window.addEventListener('resize',()=>{drawDiagram();});
+initialize();
+});
+</script>
+</body>
+</html>

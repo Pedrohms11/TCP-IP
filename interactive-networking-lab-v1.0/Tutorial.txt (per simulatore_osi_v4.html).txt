@@ -1,0 +1,366 @@
+============================================================
+TUTORIAL — Laboratorio di Rete Virtuale
+ISO/OSI & TCP/IP Simulator v4
+============================================================
+
+Author: Domenico Capano
+Website: www.learningobjects.org
+
+
+------------------------------------------------------------
+ITALIANO
+------------------------------------------------------------
+
+1. Scopo del simulatore
+
+Questo simulatore permette di osservare in modo visuale come i dati
+viaggiano in una rete di calcolatori secondo:
+
+- Modello ISO/OSI
+- Modello TCP/IP
+
+Il programma mostra:
+
+- i livelli della pila
+- l'incapsulamento
+- il routing nei router
+- il passaggio attraverso una rete WAN
+- la risposta ACK
+- il decapsulamento
+
+
+2. Struttura della rete simulata
+
+La rete è composta da:
+
+Client → Router-A → DCE → Router-B → Server
+
+Significato dei dispositivi:
+
+Client
+    Computer che invia la richiesta
+
+Router-A / Router-B
+    Instradano i pacchetti (livello 3)
+
+DCE (modem / linea WAN)
+    Trasmette i bit a livello fisico
+
+Server
+    Computer che riceve la richiesta
+
+
+3. Scelta del modello
+
+Nel menu "Modello" si può scegliere:
+
+ISO/OSI (7 livelli)
+TCP/IP (4 livelli)
+
+Serve per confrontare i due modelli.
+
+
+4. Scenari disponibili
+
+Web (TCP)
+    Simula una richiesta HTTP
+
+DNS (UDP)
+    Simula una richiesta DNS
+
+Naviga Web
+    Simula l'intero processo:
+    DNS → TCP → HTTP → ACK
+
+
+5. Cosa succede durante la simulazione
+
+Fasi principali:
+
+1. DNS
+2. SYN / connessione TCP
+3. Incapsulamento
+4. Routing nei router
+5. ACK (risposta)
+6. Decapsulamento
+
+
+6. Incapsulamento
+
+Ad ogni livello vengono aggiunte informazioni:
+
+Applicazione → dati
+Trasporto → segmento
+Rete → pacchetto
+Collegamento → frame
+Fisico → bit
+
+
+7. Routing
+
+Il router lavora fino al livello 3.
+
+Legge l'indirizzo IP
+decide dove inviare il pacchetto.
+
+
+8. DCE
+
+Il DCE rappresenta il collegamento WAN.
+
+Funzione:
+
+convertire il segnale
+trasmettere i bit
+
+
+9. Opzioni
+
+Simula errore FCS
+    genera errore nel frame
+
+Round-trip
+    mostra anche la risposta
+
+
+10. Uso didattico
+
+Il simulatore può essere usato per:
+
+- spiegazione in classe
+- laboratorio di reti
+- esercitazioni
+- ripasso
+
+------------------------------------------------------------
+11. Report della simulazione (PDF)
+------------------------------------------------------------
+
+Il simulatore può generare un report automatico della simulazione.
+
+Il report contiene:
+
+- scenario scelto
+- modello usato (ISO/OSI o TCP/IP)
+- topologia della rete
+- spiegazione dei dispositivi
+- livelli e protocolli
+- log completo degli eventi
+- incapsulamento e routing
+- ACK e handshake TCP
+
+Il report è utile per:
+
+- studio individuale
+- verifiche
+- esercizi di laboratorio
+- documentazione delle attività
+
+
+Contenuto del report
+
+Il report mostra, ad esempio:
+
+Client → Router-A → DCE → Router-B → Server
+
+con spiegazione dei ruoli:
+
+Client = host mittente  
+Router = instradamento livello 3  
+DCE = solo livello fisico  
+Server = host destinatario
+
+Viene mostrato anche il log degli eventi:
+
+DNS
+TCP
+HTTP
+ACK
+Routing
+Incapsulamento
+Decapsulamento
+
+
+Uso didattico del report
+
+Il report può essere usato per:
+
+- descrivere il funzionamento della rete
+- analizzare i livelli OSI
+- verificare il percorso dei pacchetti
+- spiegare il routing
+- spiegare il handshake TCP
+
+
+Suggerimento per gli studenti
+
+Dopo aver eseguito la simulazione:
+
+1. Genera il report
+2. Leggi il log
+3. Individua i livelli usati
+4. Individua i protocolli
+5. Individua dove lavora il router
+6. Individua dove lavora il DCE
+
+
+Per materiali didattici aggiuntivi:
+
+www.learningobjects.org
+
+
+
+------------------------------------------------------------
+ENGLISH
+------------------------------------------------------------
+
+1. Purpose
+
+This simulator shows how data travels through a computer network
+according to:
+
+- ISO/OSI model
+- TCP/IP model
+
+It visualizes:
+
+- network layers
+- encapsulation
+- routing
+- WAN link
+- ACK response
+- decapsulation
+
+
+2. Network structure
+
+Client → Router-A → DCE → Router-B → Server
+
+Client
+    sends the request
+
+Router
+    routes packets (Layer 3)
+
+DCE
+    physical transmission
+
+Server
+    receives data
+
+
+3. Model selection
+
+ISO/OSI
+TCP/IP
+
+
+4. Scenarios
+
+Web (TCP)
+DNS (UDP)
+Full navigation
+
+
+5. Simulation phases
+
+DNS
+TCP
+Encapsulation
+Routing
+ACK
+Decapsulation
+
+
+6. Encapsulation
+
+Data → Segment → Packet → Frame → Bits
+
+
+7. Routing
+
+Router works up to Layer 3.
+
+
+8. DCE
+
+Physical transmission.
+
+
+9. Options
+
+Error simulation
+Round trip
+
+
+10. Educational use
+
+Classroom
+Laboratory
+Self study
+
+------------------------------------------------------------
+11. Simulation Report (PDF)
+------------------------------------------------------------
+
+The simulator can generate a detailed simulation report.
+
+The report includes:
+
+- selected scenario
+- model used (OSI / TCP/IP)
+- network topology
+- device explanation
+- protocol layers
+- full event log
+- encapsulation
+- routing
+- TCP ACK and handshake
+
+
+The report can be used for:
+
+- study
+- exercises
+- laboratory activities
+- classroom explanation
+
+
+Example topology:
+
+Client → Router-A → DCE → Router-B → Server
+
+Device roles:
+
+Client = sender
+Router = Layer 3 routing
+DCE = physical layer only
+Server = receiver
+
+
+The log shows:
+
+DNS
+TCP
+HTTP
+ACK
+Routing
+Encapsulation
+Decapsulation
+
+
+Student suggestion
+
+After the simulation:
+
+1. Generate the report
+2. Read the log
+3. Identify the layers
+4. Identify the protocols
+5. Find where the router works
+6. Find where the DCE works
+
+
+More materials:
+
+www.learningobjects.org

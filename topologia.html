@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Network Diagram</title>
+  <style>
+    
+/* Shumoku Theme Variables */
+:root {
+  --shumoku-bg: #ffffff;
+  --shumoku-surface: #f8fafc;
+  --shumoku-text: #0f172a;
+  --shumoku-text-secondary: #64748b;
+  --shumoku-border: #e2e8f0;
+  --shumoku-node-fill: #f8fafc;
+  --shumoku-node-stroke: #64748b;
+  --shumoku-link-stroke: #64748b;
+  --shumoku-subgraph-label: #64748b;
+  --shumoku-port-fill: #334155;
+  --shumoku-port-stroke: #0f172a;
+  --shumoku-port-label-bg: #0f172a;
+  --shumoku-port-label-color: #ffffff;
+  --shumoku-endpoint-label-bg: #ffffff;
+  --shumoku-endpoint-label-stroke: #e2e8f0;
+  --shumoku-ha-hull-fill: #3c3c3c;
+  --shumoku-surface-1-fill: #f8fafc;
+  --shumoku-surface-1-stroke: #e2e8f0;
+  --shumoku-surface-1-text: #64748b;
+  --shumoku-surface-2-fill: #f1f5f9;
+  --shumoku-surface-2-stroke: #cbd5e1;
+  --shumoku-surface-2-text: #475569;
+  --shumoku-surface-3-fill: #e2e8f0;
+  --shumoku-surface-3-stroke: #94a3b8;
+  --shumoku-surface-3-text: #334155;
+  --shumoku-accent-blue-fill: #eff6ff;
+  --shumoku-accent-blue-stroke: #bfdbfe;
+  --shumoku-accent-blue-text: #3b82f6;
+  --shumoku-accent-green-fill: #f0fdf4;
+  --shumoku-accent-green-stroke: #bbf7d0;
+  --shumoku-accent-green-text: #16a34a;
+  --shumoku-accent-red-fill: #fff1f2;
+  --shumoku-accent-red-stroke: #fecdd3;
+  --shumoku-accent-red-text: #e11d48;
+  --shumoku-accent-amber-fill: #fef3c7;
+  --shumoku-accent-amber-stroke: #fcd34d;
+  --shumoku-accent-amber-text: #d97706;
+  --shumoku-accent-purple-fill: #faf5ff;
+  --shumoku-accent-purple-stroke: #e9d5ff;
+  --shumoku-accent-purple-text: #9333ea;
+}
+.dark {
+  --shumoku-bg: #0f172a;
+  --shumoku-surface: #1e293b;
+  --shumoku-text: #f1f5f9;
+  --shumoku-text-secondary: #94a3b8;
+  --shumoku-border: #475569;
+  --shumoku-node-fill: #1e293b;
+  --shumoku-node-stroke: #94a3b8;
+  --shumoku-link-stroke: #94a3b8;
+  --shumoku-subgraph-label: #94a3b8;
+  --shumoku-port-fill: #64748b;
+  --shumoku-port-stroke: #94a3b8;
+  --shumoku-port-label-bg: #0f172a;
+  --shumoku-port-label-color: #ffffff;
+  --shumoku-endpoint-label-bg: #0f172a;
+  --shumoku-endpoint-label-stroke: #475569;
+  --shumoku-ha-hull-fill: #3c3c3c;
+  --shumoku-surface-1-fill: #1e293b;
+  --shumoku-surface-1-stroke: #475569;
+  --shumoku-surface-1-text: #94a3b8;
+  --shumoku-surface-2-fill: #334155;
+  --shumoku-surface-2-stroke: #64748b;
+  --shumoku-surface-2-text: #cbd5e1;
+  --shumoku-surface-3-fill: #475569;
+  --shumoku-surface-3-stroke: #94a3b8;
+  --shumoku-surface-3-text: #e2e8f0;
+  --shumoku-accent-blue-fill: #1e3a8a;
+  --shumoku-accent-blue-stroke: #3b82f6;
+  --shumoku-accent-blue-text: #93c5fd;
+  --shumoku-accent-green-fill: #064e3b;
+  --shumoku-accent-green-stroke: #10b981;
+  --shumoku-accent-green-text: #6ee7b7;
+  --shumoku-accent-red-fill: #4c0519;
+  --shumoku-accent-red-stroke: #f43f5e;
+  --shumoku-accent-red-text: #fda4af;
+  --shumoku-accent-amber-fill: #78350f;
+  --shumoku-accent-amber-stroke: #f59e0b;
+  --shumoku-accent-amber-text: #fcd34d;
+  --shumoku-accent-purple-fill: #3b0764;
+  --shumoku-accent-purple-stroke: #a855f7;
+  --shumoku-accent-purple-text: #d8b4fe;
+}
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #fafafa; min-height: 100vh; font-family: system-ui, -apple-system, sans-serif; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; background: white; border-bottom: 1px solid #e5e7eb; }
+    .toolbar-title { font-size: 14px; font-weight: 500; color: #374151; }
+    .toolbar-buttons { display: flex; gap: 4px; align-items: center; }
+    .toolbar button { padding: 6px; border: none; background: none; cursor: pointer; border-radius: 6px; color: #6b7280; transition: all 0.15s; }
+    .toolbar button:hover { background: #f3f4f6; color: #374151; }
+    .zoom-text { min-width: 50px; text-align: center; font-size: 13px; font-weight: 500; color: #6b7280; }
+    .container { position: relative; width: 100%; height: calc(100vh - 45px); overflow: hidden; cursor: grab; background: white; background-image: radial-gradient(#e5e7eb 1px, transparent 1px); background-size: 16px 16px; }
+    .container.dragging { cursor: grabbing; }
+    .container > svg { width: 100%; height: 100%; }
+    .branding { position: absolute; bottom: 16px; right: 16px; display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: rgba(255,255,255,0.95); backdrop-filter: blur(8px); border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; font-size: 13px; font-family: system-ui, sans-serif; color: #555; text-decoration: none; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.1); z-index: 100; }
+    .branding:hover { color: #222; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    .branding-icon { width: 16px; height: 16px; border-radius: 3px; flex-shrink: 0; }
+    /* SVG interactive styles */
+    .node { cursor: pointer; }
+    .node:hover rect, .node:hover circle, .node:hover polygon { filter: brightness(0.95); }
+    .port { cursor: pointer; }
+    .link-hit-area { cursor: pointer; }
+  </style>
+</head>
+<body class="">
+  <div class="toolbar">
+    <span class="toolbar-title">Network Diagram</span>
+    <div class="toolbar-buttons">
+      <button id="btn-out" title="Zoom Out"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="M20 12H4"/></svg></button>
+      <span class="zoom-text" id="zoom">100%</span>
+      <button id="btn-in" title="Zoom In"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg></button>
+      <button id="btn-fit" title="Fit"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg></button>
+      <button id="btn-reset" title="Reset"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></button>
+    </div>
+  </div>
+  <div class="container" id="container">
+    <!--[--><svg xmlns="http://www.w3.org/2000/svg" viewBox="-44 -44 1920.6 710" width="1920.6" height="710" role="img" aria-label="Network topology diagram" style="background: #ffffff;"><defs><filter id="node-shadow" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#101828" flood-opacity="0.06"></feDropShadow></filter></defs><!----><style>
+    .node-label { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13.75px; font-weight: 600; fill: #0f172a; }
+    .node-label-bold { font-weight: 700; }
+    .node-label-secondary { font-family: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace; font-size: 9.9px; font-weight: 400; fill: #64748b; }
+    .node-subtitle, .node-fact-key { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 9.9px; fill: #64748b; }
+    .node-fact-value { font-family: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace; font-size: 9.9px; fill: #0f172a; }
+    .node-badge text { font-family: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace; font-size: 8.8px; font-weight: 600; fill: #0f172a; }
+    .node-icon { color: #64748b; }
+    .subgraph-label { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    .link-label { font-family: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace; font-size: 9.9px; fill: #64748b; }
+    .port-label-text { font-family: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace; font-size: 8.8px; }
+    .ha-hull-label { font-family: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace; font-size: 8.8px; font-weight: 600; letter-spacing: 0.05em; }
+  </style><!----><g class="viewport"><!--[--><!--]--><!--[--><!--]--><!--[--><g class="link-group"><title>ap ↔ wifi1</title><path class="link" d="M 1477.85 470.75 L 1477.85 561.5" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round"></path></g><!----><!----><g class="link-group"><title>ap ↔ wifi2</title><path class="link" d="M 1681.35 470.75 L 1681.35 561.5" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round"></path></g><!----><!----><g class="link-group"><title>router ↔ switch</title><path class="link" d="M 19.25 88 L 19.25 159.5" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round"></path></g><!----><!----><g class="link-group"><title>switch ↔ Host1</title><path class="link" d="M 19.25 247.5 L 19.25 402" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round"></path></g><!----><!----><g class="link-group"><title>switch ↔ Host2</title><path class="link" d="M 96.25 247.5 L 96.25 291.67317199707037 A 12.999999999999998 12.999999999999998 0 0 0 100.05761184457488 300.86556015249545 L 165.13443984750455 365.94238815542514 A 13 13 0 0 0 174.3268280029297 369.75 L 350.54999999999995 369.75 A 13 13 0 0 1 363.54999999999995 382.75 L 363.54999999999995 402" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round"></path></g><!----><!----><g class="link-group"><title>switch ↔ Host3</title><path class="link" d="M 134.75 247.5 L 134.75 276.5404205322266 A 12.999999999999998 12.999999999999998 0 0 0 138.5576118445749 285.7328086876517 L 203.7671913123483 350.94238815542514 A 13 13 0 0 0 212.95957946777344 354.75 L 694.8499999999999 354.75 A 13 13 0 0 1 707.8499999999999 367.75 L 707.8499999999999 387" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round"></path></g><!----><!----><g class="link-group"><title>switch ↔ Host4</title><path class="link" d="M 173.25 247.5 L 173.25 266.75000000000006 A 13 13 0 0 0 177.0576118445749 275.94238815542514 L 237.05761184457486 335.94238815542514 A 13 13 0 0 0 246.25 339.75 L 838.0999999999999 339.75 A 13 13 0 0 1 847.2923881554251 343.5576118445749 L 858.042388155425 354.3076118445749 A 13 13 0 0 1 861.8499999999999 363.5 L 861.8499999999999 382.75" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round"></path></g><!----><!----><g class="link-group"><title>switch ↔ Host5</title><path class="link" d="M 211.75 247.5 L 211.75 266.75 A 13 13 0 0 0 215.5576118445749 275.9423881554251 L 260.5576118445749 320.94238815542514 A 13 13 0 0 0 269.75 324.75 L 977.0999999999999 324.75 A 13 13 0 0 1 986.2923881554251 328.55761184457486 L 1012.042388155425 354.3076118445749 A 12.999999999999998 12.999999999999998 0 0 1 1015.8499999999999 363.5 L 1015.8499999999999 382.75" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round"></path></g><!----><!----><g class="link-group"><title>switch ↔ Host6</title><path class="link" d="M 250.25 247.5 L 250.25 266.75 A 13 13 0 0 0 254.0576118445749 275.9423881554251 L 284.0576118445749 305.94238815542514 A 13 13 0 0 0 293.25 309.75 L 1116.1 309.75 A 13 13 0 0 1 1125.292388155425 313.55761184457486 L 1166.042388155425 354.3076118445749 A 13.000000000000002 13.000000000000002 0 0 1 1169.85 363.5 L 1169.85 382.75" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round"></path></g><!----><!----><g class="link-group"><title>switch ↔ Host7</title><path class="link" d="M 288.75 247.5 L 288.75 266.75 A 13 13 0 0 0 292.55761184457486 275.9423881554251 L 307.5576118445749 290.94238815542514 A 13 13 0 0 0 316.75 294.75 L 1255.1 294.75 A 13.000000000000002 13.000000000000002 0 0 1 1264.292388155425 298.55761184457486 L 1320.042388155425 354.3076118445749 A 13 13 0 0 1 1323.85 363.5 L 1323.85 382.75" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round"></path></g><!----><!----><g class="link-group"><title>switch ↔ ap</title><path class="link" d="M 327.25 247.5 L 327.25 266.75 A 13 13 0 0 0 340.25 279.75 L 1394.1 279.75 A 13 13 0 0 1 1403.292388155425 283.55761184457486 L 1474.042388155425 354.30761184457486 A 13 13 0 0 1 1477.85 363.49999999999994 L 1477.85 382.75" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round"></path></g><!----><!----><!--]--><!--[--><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--]--><!--[--><g class="node" data-id="Host1" data-device-type="server" filter="url(#node-shadow)"><title>Servidor 1
+Description: Fornece serviços aos hosts da rede local.</title><g class="node-bg"><!--[--><!----><rect x="0" y="402" width="311.29999999999995" height="88" rx="8.25" ry="8.25" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"><!----></rect><!----><!--]--></g><!--[-1--><!--]--><g class="node-fg" pointer-events="none"><!--[0--><g class="node-icon" transform="translate(16.5, 418.5)"><!--[0--><svg width="27.5" height="27.5" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="server"><!----><defs> <linearGradient id="g-server" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"> <stop offset="0" stop-color="#A78BFA"/> <stop offset="1" stop-color="#7C3AED"/> </linearGradient> </defs> <g fill="none" stroke="url(#g-server)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect x="3" y="3" width="18" height="7" rx="1.5" fill="url(#g-server)" fill-opacity="0.18"/> <rect x="3" y="14" width="18" height="7" rx="1.5" fill="url(#g-server)" fill-opacity="0.18"/> <circle cx="7" cy="6.5" r="0.7" fill="url(#g-server)" stroke="none"/> <circle cx="7" cy="17.5" r="0.7" fill="url(#g-server)" stroke="none"/> <path d="M 11 6.5 H 17"/> <path d="M 11 17.5 H 17"/> </g><!----></svg><!--]--></g><!--]--><!--[--><text x="55" y="437.0625" class="node-label" text-anchor="start">Servidor 1</text><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[0--><line x1="16.5" x2="294.79999999999995" y1="451.5" y2="451.5" stroke="#64748b" stroke-opacity="0.25" stroke-width="1"></line><!--[--><text x="16.5" y="468.715" class="node-fact-key">Description</text><text x="294.79999999999995" y="468.715" text-anchor="end" class="node-fact-value">Responsável por fornecer serviços…</text><!--]--><!--[-1--><!--]--><!--]--></g></g><!----><!----><g class="node" data-id="Host2" data-device-type="generic" filter="url(#node-shadow)"><title>Host 2
+Description: Dispositivo conectado à rede, utiliza os serviços fornecidos pelo servidor e a rede mundial.</title><g class="node-bg"><!--[--><!----><rect x="344.29999999999995" y="402" width="311.29999999999995" height="88" rx="8.25" ry="8.25" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"><!----></rect><!----><!--]--></g><!--[-1--><!--]--><g class="node-fg" pointer-events="none"><!--[0--><g class="node-icon" transform="translate(360.79999999999995, 418.5)"><!--[0--><svg width="27.5" height="27.5" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="generic"><!----><defs> <linearGradient id="g-generic" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"> <stop offset="0" stop-color="#D1D5DB"/> <stop offset="1" stop-color="#6B7280"/> </linearGradient> </defs> <g fill="none" stroke="url(#g-generic)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="M 12 3.5 L 19.794 8 V 16 L 12 20.5 L 4.206 16 V 8 Z" fill="url(#g-generic)" fill-opacity="0.18"/> <circle cx="12" cy="12" r="2" fill="url(#g-generic)" stroke="none"/> </g><!----></svg><!--]--></g><!--]--><!--[--><text x="399.29999999999995" y="437.0625" class="node-label" text-anchor="start">Host 2</text><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[0--><line x1="360.79999999999995" x2="639.0999999999999" y1="451.5" y2="451.5" stroke="#64748b" stroke-opacity="0.25" stroke-width="1"></line><!--[--><text x="360.79999999999995" y="468.715" class="node-fact-key">Description</text><text x="639.0999999999999" y="468.715" text-anchor="end" class="node-fact-value">Dispositivo conectado à rede, com…</text><!--]--><!--[-1--><!--]--><!--]--></g></g><!----><!----><g class="node" data-id="Host3" data-device-type="generic" filter="url(#node-shadow)"><title>Host 3</title><g class="node-bg"><!--[--><!----><rect x="688.5999999999999" y="387" width="121" height="60.5" rx="8.25" ry="8.25" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"><!----></rect><!----><!--]--></g><!--[-1--><!--]--><g class="node-fg" pointer-events="none"><!--[0--><g class="node-icon" transform="translate(705.0999999999999, 403.5)"><!--[0--><svg width="27.5" height="27.5" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="generic"><!----><defs> <linearGradient id="g-generic" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"> <stop offset="0" stop-color="#D1D5DB"/> <stop offset="1" stop-color="#6B7280"/> </linearGradient> </defs> <g fill="none" stroke="url(#g-generic)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="M 12 3.5 L 19.794 8 V 16 L 12 20.5 L 4.206 16 V 8 Z" fill="url(#g-generic)" fill-opacity="0.18"/> <circle cx="12" cy="12" r="2" fill="url(#g-generic)" stroke="none"/> </g><!----></svg><!--]--></g><!--]--><!--[--><text x="743.5999999999999" y="422.0625" class="node-label" text-anchor="start">Host 3</text><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--></g></g><!----><!----><g class="node" data-id="Host4" data-device-type="generic" filter="url(#node-shadow)"><title>Host 4</title><g class="node-bg"><!--[--><!----><rect x="842.5999999999999" y="382.75" width="121" height="60.5" rx="8.25" ry="8.25" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"><!----></rect><!----><!--]--></g><!--[-1--><!--]--><g class="node-fg" pointer-events="none"><!--[0--><g class="node-icon" transform="translate(859.0999999999999, 399.25)"><!--[0--><svg width="27.5" height="27.5" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="generic"><!----><defs> <linearGradient id="g-generic" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"> <stop offset="0" stop-color="#D1D5DB"/> <stop offset="1" stop-color="#6B7280"/> </linearGradient> </defs> <g fill="none" stroke="url(#g-generic)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="M 12 3.5 L 19.794 8 V 16 L 12 20.5 L 4.206 16 V 8 Z" fill="url(#g-generic)" fill-opacity="0.18"/> <circle cx="12" cy="12" r="2" fill="url(#g-generic)" stroke="none"/> </g><!----></svg><!--]--></g><!--]--><!--[--><text x="897.5999999999999" y="417.8125" class="node-label" text-anchor="start">Host 4</text><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--></g></g><!----><!----><g class="node" data-id="Host5" data-device-type="generic" filter="url(#node-shadow)"><title>Host 5</title><g class="node-bg"><!--[--><!----><rect x="996.5999999999999" y="382.75" width="121" height="60.5" rx="8.25" ry="8.25" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"><!----></rect><!----><!--]--></g><!--[-1--><!--]--><g class="node-fg" pointer-events="none"><!--[0--><g class="node-icon" transform="translate(1013.0999999999999, 399.25)"><!--[0--><svg width="27.5" height="27.5" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="generic"><!----><defs> <linearGradient id="g-generic" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"> <stop offset="0" stop-color="#D1D5DB"/> <stop offset="1" stop-color="#6B7280"/> </linearGradient> </defs> <g fill="none" stroke="url(#g-generic)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="M 12 3.5 L 19.794 8 V 16 L 12 20.5 L 4.206 16 V 8 Z" fill="url(#g-generic)" fill-opacity="0.18"/> <circle cx="12" cy="12" r="2" fill="url(#g-generic)" stroke="none"/> </g><!----></svg><!--]--></g><!--]--><!--[--><text x="1051.6" y="417.8125" class="node-label" text-anchor="start">Host 5</text><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--></g></g><!----><!----><g class="node" data-id="Host6" data-device-type="generic" filter="url(#node-shadow)"><title>Host 6</title><g class="node-bg"><!--[--><!----><rect x="1150.6" y="382.75" width="121" height="60.5" rx="8.25" ry="8.25" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"><!----></rect><!----><!--]--></g><!--[-1--><!--]--><g class="node-fg" pointer-events="none"><!--[0--><g class="node-icon" transform="translate(1167.1, 399.25)"><!--[0--><svg width="27.5" height="27.5" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="generic"><!----><defs> <linearGradient id="g-generic" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"> <stop offset="0" stop-color="#D1D5DB"/> <stop offset="1" stop-color="#6B7280"/> </linearGradient> </defs> <g fill="none" stroke="url(#g-generic)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="M 12 3.5 L 19.794 8 V 16 L 12 20.5 L 4.206 16 V 8 Z" fill="url(#g-generic)" fill-opacity="0.18"/> <circle cx="12" cy="12" r="2" fill="url(#g-generic)" stroke="none"/> </g><!----></svg><!--]--></g><!--]--><!--[--><text x="1205.6" y="417.8125" class="node-label" text-anchor="start">Host 6</text><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--></g></g><!----><!----><g class="node" data-id="Host7" data-device-type="generic" filter="url(#node-shadow)"><title>Host 7</title><g class="node-bg"><!--[--><!----><rect x="1304.6" y="382.75" width="121" height="60.5" rx="8.25" ry="8.25" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"><!----></rect><!----><!--]--></g><!--[-1--><!--]--><g class="node-fg" pointer-events="none"><!--[0--><g class="node-icon" transform="translate(1321.1, 399.25)"><!--[0--><svg width="27.5" height="27.5" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="generic"><!----><defs> <linearGradient id="g-generic" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"> <stop offset="0" stop-color="#D1D5DB"/> <stop offset="1" stop-color="#6B7280"/> </linearGradient> </defs> <g fill="none" stroke="url(#g-generic)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="M 12 3.5 L 19.794 8 V 16 L 12 20.5 L 4.206 16 V 8 Z" fill="url(#g-generic)" fill-opacity="0.18"/> <circle cx="12" cy="12" r="2" fill="url(#g-generic)" stroke="none"/> </g><!----></svg><!--]--></g><!--]--><!--[--><text x="1359.6" y="417.8125" class="node-label" text-anchor="start">Host 7</text><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--></g></g><!----><!----><g class="node" data-id="ap" data-device-type="access-point" filter="url(#node-shadow)"><title>Access Point
+Description: Conexão de dispositivos sem fio (Wi fi).</title><g class="node-bg"><!--[--><!----><rect x="1458.6" y="382.75" width="311.29999999999995" height="88" rx="8.25" ry="8.25" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"><!----></rect><!----><!--]--></g><!--[-1--><!--]--><g class="node-fg" pointer-events="none"><!--[0--><g class="node-icon" transform="translate(1475.1, 399.25)"><!--[0--><svg width="27.5" height="27.5" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="access-point"><!----><defs> <linearGradient id="g-access-point" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"> <stop offset="0" stop-color="#60A5FA"/> <stop offset="1" stop-color="#2563EB"/> </linearGradient> </defs> <g fill="none" stroke="url(#g-access-point)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12" r="9" fill="url(#g-access-point)" fill-opacity="0.18"/> <circle cx="12" cy="12" r="2" fill="url(#g-access-point)" stroke="none"/> <path d="M 7.5 8.5 A 4.5 4.5 0 0 0 7.5 15.5"/> <path d="M 16.5 8.5 A 4.5 4.5 0 0 1 16.5 15.5"/> </g><!----></svg><!--]--></g><!--]--><!--[--><text x="1513.6" y="417.8125" class="node-label" text-anchor="start">Access Point</text><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[0--><line x1="1475.1" x2="1753.4" y1="432.25" y2="432.25" stroke="#64748b" stroke-opacity="0.25" stroke-width="1"></line><!--[--><text x="1475.1" y="449.465" class="node-fact-key">Description</text><text x="1753.4" y="449.465" text-anchor="end" class="node-fact-value">Ponto de acesso wireless, respons…</text><!--]--><!--[-1--><!--]--><!--]--></g></g><!----><!----><g class="node" data-id="router" data-device-type="router" filter="url(#node-shadow)"><title>Roteador
+Description: Endereçamento IP e acesso a rede mundial IPv6</title><g class="node-bg"><!--[--><!----><rect x="0" y="0" width="311.29999999999995" height="88" rx="8.25" ry="8.25" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"><!----></rect><!----><!--]--></g><!--[-1--><!--]--><g class="node-fg" pointer-events="none"><!--[0--><g class="node-icon" transform="translate(16.5, 16.5)"><!--[0--><svg width="27.5" height="27.5" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="router"><!----><defs> <linearGradient id="g-router" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"> <stop offset="0" stop-color="#34D399"/> <stop offset="1" stop-color="#059669"/> </linearGradient> </defs> <g fill="none" stroke="url(#g-router)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect x="2" y="14" width="20" height="6" rx="2" fill="url(#g-router)" fill-opacity="0.18"/> <path d="M 5 14 V 9"/> <circle cx="5" cy="8" r="1" fill="url(#g-router)" stroke="none"/> <path d="M 9.5 14 V 5"/> <circle cx="9.5" cy="4" r="1" fill="url(#g-router)" stroke="none"/> <path d="M 14.5 14 V 5"/> <circle cx="14.5" cy="4" r="1" fill="url(#g-router)" stroke="none"/> <path d="M 19 14 V 9"/> <circle cx="19" cy="8" r="1" fill="url(#g-router)" stroke="none"/> </g><!----></svg><!--]--></g><!--]--><!--[--><text x="55" y="35.0625" class="node-label" text-anchor="start">Roteador</text><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[0--><line x1="16.5" x2="294.79999999999995" y1="49.5" y2="49.5" stroke="#64748b" stroke-opacity="0.25" stroke-width="1"></line><!--[--><text x="16.5" y="66.715" class="node-fact-key">Description</text><text x="294.79999999999995" y="66.715" text-anchor="end" class="node-fact-value">Responsável pelo encaminhamento d…</text><!--]--><!--[-1--><!--]--><!--]--></g></g><!----><!----><g class="node" data-id="switch" data-device-type="l2-switch" filter="url(#node-shadow)"><title>Switch
+Description: Encaminhamento de pacotes dentro da mesma sub-rede.</title><g class="node-bg"><!--[--><!----><rect x="0" y="159.5" width="346.5" height="88" rx="8.25" ry="8.25" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"><!----></rect><!----><!--]--></g><!--[-1--><!--]--><g class="node-fg" pointer-events="none"><!--[0--><g class="node-icon" transform="translate(34.10000000000002, 176)"><!--[0--><svg width="27.5" height="27.5" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="l2-switch"><!----><defs> <linearGradient id="g-l2-switch" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"> <stop offset="0" stop-color="#60A5FA"/> <stop offset="1" stop-color="#2563EB"/> </linearGradient> </defs> <g fill="none" stroke="url(#g-l2-switch)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect x="3" y="11" width="18" height="9" rx="2" fill="url(#g-l2-switch)" fill-opacity="0.18"/> <path d="M 6 6 H 18"/> <path d="M 8 4.5 L 6 6 L 8 7.5"/> <path d="M 16 4.5 L 18 6 L 16 7.5"/> </g><!----></svg><!--]--></g><!--]--><!--[--><text x="72.60000000000002" y="194.5625" class="node-label" text-anchor="start">Switch</text><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[0--><line x1="34.10000000000002" x2="312.4" y1="209" y2="209" stroke="#64748b" stroke-opacity="0.25" stroke-width="1"></line><!--[--><text x="34.10000000000002" y="226.215" class="node-fact-key">Description</text><text x="312.4" y="226.215" text-anchor="end" class="node-fact-value">Responsável pelo encaminhamento d…</text><!--]--><!--[-1--><!--]--><!--]--></g></g><!----><!----><g class="node" data-id="wifi1" data-device-type="generic" filter="url(#node-shadow)"><title>Host Wi-Fi 1</title><g class="node-bg"><!--[--><!----><rect x="1458.6" y="561.5" width="170.5" height="60.5" rx="8.25" ry="8.25" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"><!----></rect><!----><!--]--></g><!--[-1--><!--]--><g class="node-fg" pointer-events="none"><!--[0--><g class="node-icon" transform="translate(1475.1, 578)"><!--[0--><svg width="27.5" height="27.5" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="generic"><!----><defs> <linearGradient id="g-generic" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"> <stop offset="0" stop-color="#D1D5DB"/> <stop offset="1" stop-color="#6B7280"/> </linearGradient> </defs> <g fill="none" stroke="url(#g-generic)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="M 12 3.5 L 19.794 8 V 16 L 12 20.5 L 4.206 16 V 8 Z" fill="url(#g-generic)" fill-opacity="0.18"/> <circle cx="12" cy="12" r="2" fill="url(#g-generic)" stroke="none"/> </g><!----></svg><!--]--></g><!--]--><!--[--><text x="1513.6" y="596.5625" class="node-label" text-anchor="start">Host Wi-Fi 1</text><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--></g></g><!----><!----><g class="node" data-id="wifi2" data-device-type="generic" filter="url(#node-shadow)"><title>Host Wi-Fi 2</title><g class="node-bg"><!--[--><!----><rect x="1662.1" y="561.5" width="170.5" height="60.5" rx="8.25" ry="8.25" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"><!----></rect><!----><!--]--></g><!--[-1--><!--]--><g class="node-fg" pointer-events="none"><!--[0--><g class="node-icon" transform="translate(1678.6, 578)"><!--[0--><svg width="27.5" height="27.5" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="generic"><!----><defs> <linearGradient id="g-generic" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"> <stop offset="0" stop-color="#D1D5DB"/> <stop offset="1" stop-color="#6B7280"/> </linearGradient> </defs> <g fill="none" stroke="url(#g-generic)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="M 12 3.5 L 19.794 8 V 16 L 12 20.5 L 4.206 16 V 8 Z" fill="url(#g-generic)" fill-opacity="0.18"/> <circle cx="12" cy="12" r="2" fill="url(#g-generic)" stroke="none"/> </g><!----></svg><!--]--></g><!--]--><!--[--><text x="1717.1" y="596.5625" class="node-label" text-anchor="start">Host Wi-Fi 2</text><!--]--><!--[-1--><!--]--><!--[-1--><!--]--><!--[-1--><!--]--></g></g><!----><!----><!--]--><!--[--><g class="port" data-port="ap#link:000000.a" data-port-device="ap"><rect class="port-box" x="1473.725" y="466.625" width="8.25" height="8.25" rx="2.75" fill="#334155" stroke="#0f172a" stroke-width="1"></rect><!--[-1--><!--]--></g><!----><!----><g class="port" data-port="wifi1#link:000000.b" data-port-device="wifi1"><rect class="port-box" x="1473.725" y="557.375" width="8.25" height="8.25" rx="2.75" fill="#334155" stroke="#0f172a" stroke-width="1"></rect><!--[-1--><!--]--></g><!----><!----><g class="port" data-port="ap#link:000001.a" data-port-device="ap"><rect class="port-box" x="1677.225" y="466.625" width="8.25" height="8.25" rx="2.75" fill="#334155" stroke="#0f172a" stroke-width="1"></rect><!--[-1--><!--]--></g><!----><!----><g class="port" data-port="wifi2#link:000001.b" data-port-device="wifi2"><rect class="port-box" x="1677.225" y="557.375" width="8.25" height="8.25" rx="2.75" fill="#334155" stroke="#0f172a" stroke-width="1"></rect><!--[-1--><!--]--></g><!----><!----><g class="port" data-port="router#link:000002.a" data-port-device="router"><rect class="port-box" x="15.125" y="83.875" width="8.25" height="8.25" rx="2.75" fill="#334155" stroke="#0f172a" stroke-width="1"></rect><!--[-1--><!--]--></g><!----><!----><g class="port" data-port="switch#link:000002.b" data-port-device="switch"><rect class="port-box" x="15.125" y="155.375" width="8.25" height="8.25" rx="2.75" fill="#334155" stroke="#0f172a" stroke-width="1"></rect><!--[-1--><!--]--></g><!----><!----><g class="port" data-port="switch#link:000003.a" data-port-device="switch"><rect class="port-box" x="15.125" y="243.375" width="8.25" height="8.25" rx="2.75" fill="#334155" stroke="#0f172a" stroke-width="1"></rect><!--[-1--><!--]--></g><!----><!----><g class="port" data-port="Host1#link:000003.b" data-port-device="Host1"><rect class="port-box" x="15.125" y="397.875" width="8.25" height="8.25" rx="2.75" fill="#334155" stroke="#0f172a" stroke-width="1"></rect><!--[-1--><!--]--></g><!----><!----><g class="port" data-port="switch#link:000004.a" data-port-device="switch"><rect class="port-box" x="92.125" y="243.375" width="8.25" height="8.25" rx="2.75" fill="#334155" stroke="#0f172a" stroke-width="1"></rect><!--[-1--><!--]--></g><!----><!----><g class="port" data-port="Host2#link:000004.b" data-port-device="Host2"><rect class="port-box" x="359.42499999999995" y="397.875" width="8.25" height="8.25" rx="2.75" fill="#334155" stroke="#0f172a" stroke-width="1"></rect><!--[-1--><!--]--></g><!----><!----><g class="port" data-port="switch#link:000005.a" data-port-device="switch"><rect class="port-box" x="130.625" y="243.375" width="8.25" height="8.25" rx="2.75" fill="#334155" stroke="#0f172a" stroke-width="1"></rect><!--[-1--><!--]--></g><!----><!----><g class="port" data-port="Host3#link:000005.b" data-port-device="Host3"><rect class="port-box" x="703.7249999999999" y="382.875" width="8.25" height="8.25" rx="2.75" fill="#334155" stroke="#0f172a" stroke-width="1"></rect><!--[-1--><!--]--></g><!----><!----><g class="port" data-port="switch#link:000006.a" data-port-device="switch"><rect class="port-box" x="169.125" y="243.375" width="8.25" height="8.25" rx="2.75" fill="#334155" stroke="#0f172a" stroke-width="1"></rect><!--[-1--><!--]--></g><!----><!----><g class="port" data-port="Host4#link:000006.b" data-port-device="Host4"><rect class="port-box" x="857.7249999999999" y="378.625" width="8.25" height="8.25" rx="2.75" fill="#334155" stroke="#0f172a" stroke-width="1"></rect><!--[-1--><!--]--></g><!----><!----><g class="port" data-port="switch#link:000007.a" data-port-device="switch"><rect class="port-box" x="207.625" y="243.375" width="8.25" height="8.25" rx="2.75" fill="#334155" stroke="#0f172a" stroke-width="1"></rect><!--[-1--><!--]--></g><!----><!----><g class="port" data-port="Host5#link:000007.b" data-port-device="Host5"><rect class="port-box" x="1011.7249999999999" y="378.625" width="8.25" height="8.25" rx="2.75" fill="#334155" stroke="#0f172a" stroke-width="1"></rect><!--[-1--><!--]--></g><!----><!----><g class="port" data-port="switch#link:000008.a" data-port-device="switch"><rect class="port-box" x="246.125" y="243.375" width="8.25" height="8.25" rx="2.75" fill="#334155" stroke="#0f172a" stroke-width="1"></rect><!--[-1--><!--]--></g><!----><!----><g class="port" data-port="Host6#link:000008.b" data-port-device="Host6"><rect class="port-box" x="1165.725" y="378.625" width="8.25" height="8.25" rx="2.75" fill="#334155" stroke="#0f172a" stroke-width="1"></rect><!--[-1--><!--]--></g><!----><!----><g class="port" data-port="switch#link:000009.a" data-port-device="switch"><rect class="port-box" x="284.625" y="243.375" width="8.25" height="8.25" rx="2.75" fill="#334155" stroke="#0f172a" stroke-width="1"></rect><!--[-1--><!--]--></g><!----><!----><g class="port" data-port="Host7#link:000009.b" data-port-device="Host7"><rect class="port-box" x="1319.725" y="378.625" width="8.25" height="8.25" rx="2.75" fill="#334155" stroke="#0f172a" stroke-width="1"></rect><!--[-1--><!--]--></g><!----><!----><g class="port" data-port="switch#link:000010.a" data-port-device="switch"><rect class="port-box" x="323.125" y="243.375" width="8.25" height="8.25" rx="2.75" fill="#334155" stroke="#0f172a" stroke-width="1"></rect><!--[-1--><!--]--></g><!----><!----><g class="port" data-port="ap#link:000010.b" data-port-device="ap"><rect class="port-box" x="1473.725" y="378.625" width="8.25" height="8.25" rx="2.75" fill="#334155" stroke="#0f172a" stroke-width="1"></rect><!--[-1--><!--]--></g><!----><!----><!--]--><!----></g></svg><!--]-->
+    <a class="branding" href="https://shumoku.packof.me" target="_blank" rel="noopener">
+      <svg class="branding-icon" viewBox="0 0 457.24 408.26" fill="none"><path fill="#13ae67" d="M64.66,398.4c-1.01-3.53-.49-10.21,22.37-29.93,22.08-19.02,41.89-30.27,47.01-33.18,24.12-13.67,42.48-20.82,42.48-20.82,10.7-4.38,17.85-6.69,26.26-13.33,9.97-7.88,15.8-17.19,19.13-23.74-10.38-4.01-20.75-8.02-31.13-12.03-.21-1.09-.44-2.17-.65-3.25,4.53-1.03,11.31-2.66,19.46-4.87,13.22-3.62,28.74-7.91,46.69-15.93,16.37-7.32,24.2-13.01,30.16-18.87,10.88-10.72,10.71-17.27,10.21-20.05-.32-1.81-1.04-3.22-1.13-3.36-2.06-3.57-6.24-4.58-10.05-5.52-5.08-1.27-10.11-2.81-15.23-3.9-4.01-.86-9.83-2.26-16.87-4.55,4.83-1.95,12.12-4.83,21.08-8.13,13.54-4.99,23.26-8.12,28.22-9.76,14.59-4.82,34.73-11.48,57.39-22.12,23.19-10.89,39.34-21.41,45.72-25.69,7.14-4.8,12.97-9.12,17.19-12.36-.58,5.73-1.77,13.66-4.53,22.77-1.76,5.82-9.19,28.71-30.16,50.42-14.4,14.91-28.69,22.53-33.72,25.04-11.08,5.56-21.15,8.47-28.54,10.08,6.59.54,13.19,1.09,19.78,1.62-.97,3.6-2.69,8.84-5.84,14.63-8.5,15.68-21.05,23.61-30.48,29.6-4.7,2.98-17.64,10.71-36.31,14.96-9.15,2.09-17.11,2.75-23.02,2.92,5.03,1.84,10.07,3.69,15.09,5.52.68.34,1.37.68,2.04,1.02-.8,3.54-2.29,8.62-5.31,14.12-3.38,6.17-10.38,16.03-38.14,30.49-15.71,8.18-28.55,12.87-39.37,16.78-21.11,7.63-25.09,7.29-39.77,13.09-13.23,5.24-25.82,10.42-39.58,20.66-13.08,9.74-21.88,20.15-27.3,27.51-5.48-1.68-11.64-4.63-13.14-9.84h0Z"/><path fill="#13ae67" d="M54.9,388.99c2.91-.51,3.63-2.43,9.81-10.58,5.11-6.74,14.7-17.61,33.89-39.35,4.87-5.52,10.45-11.71,13.85-21.71.69-2.05,1.27-4.15,2.17-8.69,3.08-15.55,3.8-28.12,3.9-29.52,1.31-20.9,17.53-42.98,24.23-52.09,14.84-20.18,30.96-30.99,44.58-39.94,22.46-14.76,40.8-21.33,76.59-33.85,43.41-15.2,48.01-13.13,84.82-27.78,0,0,27.37-10.89,60.15-31.69,7.98-5.07,16.8-11.07,25.53-21.27,2.52-2.94,10.78-12.95,16.88-28.22,1.24-3.12,4.53-11.79,5.63-23.44,1.32-14-1.93-17.29-3.03-18.23-2.41-2.08-6.55-3.39-9.95-2.17-1.89.68-2.98,1.92-4.32,3.47-6.07,6.96-9.11,10.45-9.08,10.42-4.2,6.16-21.13,19.84-46.73,32.99-5.53,2.84-26.68,13.46-59.29,22.57-17.98,5.03-19.02,3.88-54.53,11.72-15.46,3.42-35.11,7.78-58.85,14.32-28.5,7.85-46.7,12.88-70.54,23.44-29.92,13.26-45.25,24.86-50.63,29.08-10.24,8.04-17.9,16.06-24.67,23.01-8.6,8.83-17.97,18.53-27.82,32.84-2.52,3.66-6.8,11.26-15.45,26.42-9.21,16.17-11.09,20.2-12.71,24.15-2.11,5.11-5.74,14.12-7.72,26.42-.96,6-2.52,15.72-.92,26.42,1.8,11.99,6.81,20.11,16.35,34.18,28.65,42.23,32.64,47.93,37.87,47.03v.03Z"/><path fill="#8fc31f" d="M48.69,298.48c2.11-11.26,6.04-26.9,13.78-44.46,10.43-23.63,22.71-39.18,32.03-50.81,20.74-25.89,41.41-42.03,51.4-49.32,17.06-12.44,32.48-20.53,42.83-25.41,14.98-7.06,28.65-11.75,39.86-14.94-7.05.79-17.46,2.27-29.79,5.23-15.21,3.64-47.34,11.65-80.97,35.89-10.24,7.37-25.24,18.36-39.58,37.64-16.16,21.72-22.16,41.45-23.33,45.43-3.13,10.62-4.32,19.67-5.03,25.24-1.84,14.38-1.73,26.61-1.18,35.51h-.03Z"/></svg>
+      <span>Made with Shumoku</span>
+    </a>
+  </div>
+  <script>(()=>{var{defineProperty:q,getOwnPropertyNames:ct,getOwnPropertyDescriptor:at}=Object,ut=Object.prototype.hasOwnProperty;function dt(n){return this[n]}var ht=(n)=>{var i=(tt??=new WeakMap).get(n),t;if(i)return i;if(i=q({},"__esModule",{value:!0}),n&&typeof n==="object"||typeof n==="function"){for(var c of ct(n))if(!ut.call(i,c))q(i,c,{get:dt.bind(n,c),enumerable:!(t=at(n,c))||t.enumerable})}return tt.set(n,i),i},tt;var mt=(n)=>n;function pt(n,i){this[n]=mt.bind(null,i)}var ft=(n,i)=>{for(var t in i)q(n,t,{get:i[t],enumerable:!0,configurable:!0,set:pt.bind(i,t)})};var wt={};ft(wt,{ShumokuInteractive:()=>st});var V=null,B=null,y=null,w=null;function vt(){if(!V)V=document.createElement("div"),V.style.cssText=`
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      z-index: 9998;
+    `,document.body.appendChild(V);return V}function gt(){if(!B)B=document.createElement("div"),B.style.cssText=`
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9999;
+    `,document.body.appendChild(B);return B}function E(){if(!y||!w)return;if(!document.contains(y)){g(null);return}let n=y.closest("svg");if(!n)return;let i=n.getBoundingClientRect(),t=n.getAttribute("viewBox");if(t)w.setAttribute("viewBox",t);w.style.left=`${i.left}px`,w.style.top=`${i.top}px`,w.style.width=`${i.width}px`,w.style.height=`${i.height}px`}function g(n){if(n===y)return;if(y)y.classList.remove("shumoku-highlight");let i=gt();i.innerHTML="",w=null,y=n;let t=vt();if(n){n.classList.add("shumoku-highlight");let c=n.closest("svg");if(c){let u=c.getAttribute("viewBox");if(u){let m=n.cloneNode(!0);m.classList.remove("shumoku-highlight");let o=document.createElementNS("http://www.w3.org/2000/svg","svg");o.setAttribute("viewBox",u),o.style.cssText=`
+          position: absolute;
+          overflow: visible;
+          filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 8px #fff) drop-shadow(0 0 12px rgba(100, 150, 255, 0.8));
+        `;let l=c.querySelector("defs");if(l)o.appendChild(l.cloneNode(!0));o.appendChild(m),i.appendChild(o),w=o,E()}}t.style.opacity="1"}else t.style.opacity="0"}function et(){return y}function nt(){if(V)V.remove(),V=null;if(B)B.remove(),B=null;y=null,w=null}var x=null;function xt(){if(!x)x=document.createElement("div"),x.style.cssText=`
+      position: fixed;
+      z-index: 10000;
+      padding: 8px 12px;
+      background: rgba(30, 41, 59, 0.95);
+      color: #fff;
+      font-size: 13px;
+      line-height: 1.4;
+      border-radius: 6px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s;
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 280px;
+      white-space: pre-line;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    `,document.body.appendChild(x);return x}function z(n,i,t){let c=xt();c.textContent=n,c.style.opacity="1",requestAnimationFrame(()=>{let u=c.getBoundingClientRect(),m=12,o=i+12,l=t-u.height-12;if(o+u.width>window.innerWidth-12)o=i-u.width-12;if(l<12)l=t+12;c.style.left=`${Math.max(12,o)}px`,c.style.top=`${Math.max(12,l)}px`})}function S(){if(x)x.style.opacity="0"}function it(){if(x)x.remove(),x=null}function W(n){let i=n.closest(".port[data-port]");if(i){let o=i.getAttribute("data-port")||"";return{text:`${i.getAttribute("data-port-device")||""}:${o}`,element:i}}let t=n.closest(".node[data-id], .link-group[data-link-id]"),c=t?Array.from(t.children).find((o)=>o.localName==="title")?.textContent:void 0;if(t&&c?.includes(`
+`))return{text:c,element:t};let u=n.closest(".link-group[data-link-id]");if(u){let o=u.getAttribute("data-link-from")||"",l=u.getAttribute("data-link-to")||"",s=u.getAttribute("data-link-bandwidth"),d=u.getAttribute("data-link-vlan"),T=o.startsWith("__export_"),F=l.startsWith("__export_"),A=u.getAttribute("data-link-dest-device");if((T||F)&&A){let D=u.getAttribute("data-link-dest-port"),X=T?l:o,M=D?`${A}:${D}`:A,C=`${X} ↔ ${M}`;if(s)C+=`
+${s}`;if(d)C+=`
+VLAN: ${d}`;return{text:C,element:u}}let k=`${o} ↔ ${l}`;if(s)k+=`
+${s}`;if(d)k+=`
+VLAN: ${d}`;return{text:k,element:u}}let m=n.closest(".node[data-id]");if(m){let o=[],l=m.querySelector(".node-label");if(l?.textContent)o.push(l.textContent);let s=m.getAttribute("data-device-type"),d=m.getAttribute("data-device-vendor"),T=m.getAttribute("data-device-model");if(s)o.push(`Type: ${s}`);if(d)o.push(`Vendor: ${d}`);if(T)o.push(`Model: ${T}`);if(o.length>0)return{text:o.join(`
+`),element:m};return{text:m.getAttribute("data-id")||"",element:m}}return null}function I(n){let i=n.getAttribute("viewBox");if(!i)return null;let t=i.split(/\s+|,/).map(Number);if(t.length!==4||!t[0]||!t[1]||!t[2]||!t[3]||t.some(Number.isNaN))return null;return{x:t[0],y:t[1],width:t[2],height:t[3]}}function Y(n,i,t){n.setAttribute("viewBox",`${i.x} ${i.y} ${i.width} ${i.height}`),t?.()}function _(n){return{x:n.x,y:n.y,width:n.width,height:n.height}}var ot=1.2;function rt(n){let i=typeof n.target==="string"?document.querySelector(n.target):n.target;if(!i)throw Error("Target not found");let t=i.closest("svg")||i.querySelector("svg")||i;if(!(t instanceof SVGSVGElement))throw Error("SVG element not found");let c=n.panZoom?.enabled??!0,u=n.panZoom?.minScale??0.1,m=n.panZoom?.maxScale??10,o=I(t);if(!o){let e=t.getBBox();o={x:e.x,y:e.y,width:e.width,height:e.height},Y(t,o,E)}let l=!1,s={active:!1,startX:0,startY:0,startViewBox:null},d=null,T=()=>{if(!o)return 1;let e=I(t);if(!e)return 1;return o.width/e.width},F=()=>{if(o)Y(t,o,E)},A=(e)=>{if(!e[0]||!e[1])return 0;let r=e[1].clientX-e[0].clientX,a=e[1].clientY-e[0].clientY;return Math.hypot(r,a)},k=(e,r)=>({x:(e.clientX+r.clientX)/2,y:(e.clientY+r.clientY)/2}),D=(e)=>{if(e.touches[0]&&e.touches[1]&&c){e.preventDefault();let r=A(e.touches),a=k(e.touches[0],e.touches[1]),h=I(t);if(h){let p=t.getBoundingClientRect();d={initialDist:r,startViewBox:_(h),centerX:h.x+h.width*((a.x-p.left)/p.width),centerY:h.y+h.height*((a.y-p.top)/p.height)}}if(l)S(),g(null),l=!1}},X=(e)=>{if(e.touches[0]&&e.touches[1]&&d&&c){e.preventDefault();let r=A(e.touches),a=k(e.touches[0],e.touches[1]);if(r===0||d.initialDist===0)return;let h=r/d.initialDist,p=d.startViewBox.width/h,f=d.startViewBox.height/h;if(!o)return;let v=o.width/p;if(v<u||v>m)return;let L=t.getBoundingClientRect(),N=(a.x-L.left)/L.width,R=(a.y-L.top)/L.height;Y(t,{x:d.centerX-p*N,y:d.centerY-f*R,width:p,height:f},E)}},M=(e)=>{if(e.touches.length<2)d=null},C=(e)=>{if(e.button!==0||!c)return;let r=I(t);if(!r)return;if(s.active=!0,s.startX=e.clientX,s.startY=e.clientY,s.startViewBox=_(r),t.style.cursor="grabbing",l)S(),g(null),l=!1},O=(e)=>{if(s.active&&s.startViewBox&&c){let r=e.clientX-s.startX,a=e.clientY-s.startY,h=t.getBoundingClientRect(),p=s.startViewBox.width/h.width,f=s.startViewBox.height/h.height;Y(t,{x:s.startViewBox.x-r*p,y:s.startViewBox.y-a*f,width:s.startViewBox.width,height:s.startViewBox.height},E)}else if(!s.active){let r=W(e.target);if(r)z(r.text,e.clientX,e.clientY),g(r.element);else S(),g(null)}},P=()=>{s.active=!1,s.startViewBox=null,t.style.cursor=""},Z=()=>{if(!s.active&&!l)S(),g(null)},U=(e)=>{if(!c)return;e.preventDefault();let r=I(t);if(!r||!o)return;let a=t.getBoundingClientRect(),h=r.x+r.width*((e.clientX-a.left)/a.width),p=r.y+r.height*((e.clientY-a.top)/a.height),f=e.deltaY>0?ot:1/ot,v=r.width*f,L=r.height*f,N=o.width/v;if(N<u||N>m)return;let R=(e.clientX-a.left)/a.width,lt=(e.clientY-a.top)/a.height;Y(t,{x:h-v*R,y:p-L*lt,width:v,height:L},E)},b=null,j=(e)=>{if(e.touches[0])b={x:e.touches[0].clientX,y:e.touches[0].clientY,time:Date.now()};else b=null},J=(e)=>{if(!b||e.touches.length>0||!e.changedTouches[0]){b=null;return}let r=e.changedTouches[0],a=r.clientX-b.x,h=r.clientY-b.y,p=Date.now()-b.time;if(Math.hypot(a,h)<10&&p<300){let f=document.elementFromPoint(r.clientX,r.clientY);if(f){let v=W(f);if(v)z(v.text,r.clientX,r.clientY),g(v.element),l=!0;else if(l)S(),g(null),l=!1}}b=null},G=null,K="",Q=()=>{if(et()){let e=t.getAttribute("viewBox")||"";if(e!==K)K=e,E()}G=requestAnimationFrame(Q)},H=()=>{E()};return G=requestAnimationFrame(Q),t.addEventListener("touchstart",D,{passive:!1}),t.addEventListener("touchmove",X,{passive:!1}),t.addEventListener("touchend",M),t.addEventListener("touchcancel",M),t.addEventListener("touchstart",j,{passive:!0}),t.addEventListener("touchend",J),t.addEventListener("mousedown",C),document.addEventListener("mousemove",O),document.addEventListener("mouseup",P),t.addEventListener("mouseleave",Z),t.addEventListener("wheel",U,{passive:!1}),window.addEventListener("scroll",H,!0),window.addEventListener("resize",H),{destroy:()=>{if(G!==null)cancelAnimationFrame(G);t.removeEventListener("touchstart",D),t.removeEventListener("touchmove",X),t.removeEventListener("touchend",M),t.removeEventListener("touchcancel",M),t.removeEventListener("touchstart",j),t.removeEventListener("touchend",J),t.removeEventListener("mousedown",C),document.removeEventListener("mousemove",O),document.removeEventListener("mouseup",P),t.removeEventListener("mouseleave",Z),t.removeEventListener("wheel",U),window.removeEventListener("scroll",H,!0),window.removeEventListener("resize",H),it(),nt()},showDeviceModal:()=>{},hideModal:()=>{},showLinkTooltip:()=>{},hideTooltip:()=>{S(),g(null),l=!1},resetView:F,getScale:T}}var st={initInteractive:rt};window.ShumokuInteractive=st;})();
+</script>
+  <script>
+    (function() {
+      var svg = document.querySelector('#container > svg');
+      var container = document.getElementById('container');
+      if (!svg || !container) { console.error('SVG or container not found'); return; }
+
+      var vb = { x: 0, y: 0, w: 0, h: 0 };
+      var origVb = { x: 0, y: 0, w: 0, h: 0 };
+      var drag = { active: false, x: 0, y: 0, vx: 0, vy: 0 };
+
+      function init() {
+        var w = parseFloat(svg.getAttribute('width')) || 800;
+        var h = parseFloat(svg.getAttribute('height')) || 600;
+        var existing = svg.getAttribute('viewBox');
+        if (existing) {
+          var p = existing.split(/\s+|,/).map(Number);
+          origVb = { x: p[0] || 0, y: p[1] || 0, w: p[2] || w, h: p[3] || h };
+        } else {
+          origVb = { x: 0, y: 0, w: w, h: h };
+        }
+        svg.removeAttribute('width');
+        svg.removeAttribute('height');
+        svg.style.width = '100%';
+        svg.style.height = '100%';
+        fitView();
+
+        if (window.ShumokuInteractive) {
+          window.ShumokuInteractive.initInteractive({ target: svg, modal: { enabled: true }, tooltip: { enabled: true }, panZoom: { enabled: false } });
+        }
+      }
+
+      function updateViewBox() {
+        svg.setAttribute('viewBox', vb.x + ' ' + vb.y + ' ' + vb.w + ' ' + vb.h);
+        var zoomEl = document.getElementById('zoom');
+        if (zoomEl) zoomEl.textContent = Math.round(origVb.w / vb.w * 100) + '%';
+      }
+
+      function fitView() {
+        var cw = container.clientWidth || 800;
+        var ch = container.clientHeight || 600;
+        var scale = Math.min(cw / origVb.w, ch / origVb.h) * 0.9;
+        vb.w = cw / scale;
+        vb.h = ch / scale;
+        vb.x = origVb.x + (origVb.w - vb.w) / 2;
+        vb.y = origVb.y + (origVb.h - vb.h) / 2;
+        updateViewBox();
+      }
+
+      function resetView() {
+        vb.x = origVb.x; vb.y = origVb.y; vb.w = origVb.w; vb.h = origVb.h;
+        updateViewBox();
+      }
+
+      function zoom(f) {
+        var cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2;
+        var nw = vb.w / f, nh = vb.h / f;
+        var scale = origVb.w / nw;
+        if (scale < 0.1 || scale > 10) return;
+        vb.w = nw; vb.h = nh; vb.x = cx - nw / 2; vb.y = cy - nh / 2;
+        updateViewBox();
+      }
+
+      var btnIn = document.getElementById('btn-in');
+      var btnOut = document.getElementById('btn-out');
+      var btnFit = document.getElementById('btn-fit');
+      var btnReset = document.getElementById('btn-reset');
+      if (btnIn) btnIn.addEventListener('click', function() { zoom(1.2); });
+      if (btnOut) btnOut.addEventListener('click', function() { zoom(1/1.2); });
+      if (btnFit) btnFit.addEventListener('click', fitView);
+      if (btnReset) btnReset.addEventListener('click', resetView);
+
+      container.addEventListener('wheel', function(e) {
+        e.preventDefault();
+        var rect = container.getBoundingClientRect();
+        var mx = (e.clientX - rect.left) / rect.width;
+        var my = (e.clientY - rect.top) / rect.height;
+        var px = vb.x + vb.w * mx, py = vb.y + vb.h * my;
+        var f = e.deltaY > 0 ? 1/1.2 : 1.2;
+        var nw = vb.w / f, nh = vb.h / f;
+        var scale = origVb.w / nw;
+        if (scale < 0.1 || scale > 10) return;
+        vb.w = nw; vb.h = nh; vb.x = px - nw * mx; vb.y = py - nh * my;
+        updateViewBox();
+      }, { passive: false });
+
+      container.addEventListener('mousedown', function(e) {
+        if (e.button === 0) {
+          drag = { active: true, x: e.clientX, y: e.clientY, vx: vb.x, vy: vb.y };
+          container.classList.add('dragging');
+        }
+      });
+
+      document.addEventListener('mousemove', function(e) {
+        if (!drag.active) return;
+        var sx = vb.w / container.clientWidth;
+        var sy = vb.h / container.clientHeight;
+        vb.x = drag.vx - (e.clientX - drag.x) * sx;
+        vb.y = drag.vy - (e.clientY - drag.y) * sy;
+        updateViewBox();
+      });
+
+      document.addEventListener('mouseup', function() {
+        drag.active = false;
+        container.classList.remove('dragging');
+      });
+
+      // Touch events for pan/zoom
+      var pinch = null;
+      var touch1 = null;
+      var hasMoved = false;
+      var DRAG_THRESHOLD = 8;
+
+      function getTouchDist(t) {
+        if (t.length < 2) return 0;
+        return Math.hypot(t[1].clientX - t[0].clientX, t[1].clientY - t[0].clientY);
+      }
+
+      function getTouchCenter(t) {
+        return { x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 };
+      }
+
+      container.addEventListener('touchstart', function(e) {
+        // Skip if touching branding link
+        if (e.target.closest && e.target.closest('.branding')) return;
+
+        if (e.touches.length === 1) {
+          // Single finger - potential pan or tap
+          touch1 = { x: e.touches[0].clientX, y: e.touches[0].clientY, vx: vb.x, vy: vb.y };
+          hasMoved = false;
+        } else if (e.touches.length >= 2) {
+          // Two fingers - pinch zoom
+          e.preventDefault();
+          touch1 = null;
+          hasMoved = true;
+          var dist = getTouchDist(e.touches);
+          var center = getTouchCenter(e.touches);
+          var rect = container.getBoundingClientRect();
+          pinch = {
+            dist: dist,
+            vb: { x: vb.x, y: vb.y, w: vb.w, h: vb.h },
+            cx: vb.x + vb.w * ((center.x - rect.left) / rect.width),
+            cy: vb.y + vb.h * ((center.y - rect.top) / rect.height),
+            lastCenter: center
+          };
+        }
+      }, { passive: false });
+
+      container.addEventListener('touchmove', function(e) {
+        // Skip if touching branding link
+        if (e.target.closest && e.target.closest('.branding')) return;
+
+        if (e.touches.length === 1 && touch1) {
+          var dx = e.touches[0].clientX - touch1.x;
+          var dy = e.touches[0].clientY - touch1.y;
+
+          // Check if moved beyond threshold
+          if (!hasMoved && Math.hypot(dx, dy) > DRAG_THRESHOLD) {
+            hasMoved = true;
+          }
+
+          if (hasMoved) {
+            e.preventDefault();
+            var sx = vb.w / container.clientWidth;
+            var sy = vb.h / container.clientHeight;
+            vb.x = touch1.vx - dx * sx;
+            vb.y = touch1.vy - dy * sy;
+            updateViewBox();
+          }
+        } else if (e.touches.length >= 2 && pinch) {
+          e.preventDefault();
+          var dist = getTouchDist(e.touches);
+          var center = getTouchCenter(e.touches);
+          if (dist === 0 || pinch.dist === 0) return;
+
+          var scale = dist / pinch.dist;
+          var nw = pinch.vb.w / scale;
+          var nh = pinch.vb.h / scale;
+          var newScale = origVb.w / nw;
+          if (newScale < 0.1 || newScale > 10) return;
+
+          var rect = container.getBoundingClientRect();
+          var sx = nw / rect.width;
+          var sy = nh / rect.height;
+          var panX = (center.x - pinch.lastCenter.x) * sx;
+          var panY = (center.y - pinch.lastCenter.y) * sy;
+
+          var mx = (center.x - rect.left) / rect.width;
+          var my = (center.y - rect.top) / rect.height;
+          vb.x = pinch.cx - nw * mx - panX;
+          vb.y = pinch.cy - nh * my - panY;
+          vb.w = nw;
+          vb.h = nh;
+          updateViewBox();
+        }
+      }, { passive: false });
+
+      container.addEventListener('touchend', function(e) {
+        if (e.touches.length === 0) {
+          touch1 = null;
+          pinch = null;
+          hasMoved = false;
+        } else if (e.touches.length === 1) {
+          pinch = null;
+          touch1 = { x: e.touches[0].clientX, y: e.touches[0].clientY, vx: vb.x, vy: vb.y };
+          hasMoved = true; // Already moving
+        }
+      });
+
+      container.addEventListener('touchcancel', function() {
+        touch1 = null;
+        pinch = null;
+        hasMoved = false;
+      });
+
+      init();
+    })();
+  </script>
+</body>
+</html>

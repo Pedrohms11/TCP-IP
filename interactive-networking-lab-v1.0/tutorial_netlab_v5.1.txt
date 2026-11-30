@@ -1,0 +1,344 @@
+TUTORIAL — NETLAB v5.1
+
+🇮🇹 Tutorial – NetLab v5.1
+
+Simulatore di rete ISO/OSI – TCP/IP – ARP – DNS – HTTP
+
+Autore: Domenico Capano
+Sito: www.learningobjects.org
+
+1. Introduzione
+
+NetLab v5.1 è un simulatore didattico interattivo che mostra il funzionamento di una comunicazione di rete reale attraverso il modello ISO/OSI e TCP/IP.
+
+Il simulatore permette di osservare:
+
+incapsulamento
+
+instradamento
+
+risoluzione ARP
+
+richiesta DNS
+
+handshake TCP
+
+richiesta HTTP
+
+ACK
+
+risposta server
+
+percorso completo di rete
+
+Topologia simulata:
+
+Client → Router-A → DCE → Router-B → Server
+
+2. Interfaccia
+
+Nella parte superiore sono presenti i pulsanti:
+
+ARP
+
+DNS
+
+HTTP
+
+FULL
+
+RESET
+
+EXPORT PDF
+
+Il pannello centrale mostra la rete.
+
+Il pannello log mostra tutti i passaggi.
+
+3. Scenario ARP
+
+Premere:
+
+ARP
+
+Il simulatore mostra:
+
+broadcast
+
+richiesta MAC
+
+risposta gateway
+
+aggiornamento ARP cache
+
+ARP serve per conoscere il MAC del gateway.
+
+4. Scenario DNS
+
+Premere:
+
+DNS
+
+Il client invia una richiesta DNS al server.
+
+Si osservano i livelli:
+
+L7 applicazione
+L4 UDP
+L3 IP
+L2 Ethernet
+L1 fisico
+
+Il pacchetto attraversa:
+
+Router-A
+DCE
+Router-B
+Server
+
+Poi ritorna ACK.
+
+5. Scenario HTTP
+
+Premere:
+
+HTTP
+
+Il simulatore esegue:
+
+TCP handshake
+HTTP GET
+ACK
+risposta server
+
+Si osserva il funzionamento reale del protocollo TCP/IP.
+
+6. Scenario FULL (consigliato)
+
+Premere:
+
+FULL
+
+Viene simulata una navigazione completa:
+
+ARP
+
+DNS
+
+TCP handshake
+
+HTTP GET
+
+HTTP response
+
+ACK
+
+Questo scenario mostra una comunicazione reale di rete.
+
+7. Livelli ISO/OSI
+
+Il simulatore evidenzia i livelli:
+
+1 Fisico
+2 Collegamento
+3 Rete
+4 Trasporto
+5 Sessione
+6 Presentazione
+7 Applicazione
+
+Ogni passaggio viene mostrato nel log.
+
+8. Log e Report
+
+Premere:
+
+Export PDF
+
+Viene generato un report con:
+
+log completo
+
+livelli OSI
+
+topologia
+
+protocolli
+
+Il report può essere usato per studio o verifica.
+
+9. Uso didattico
+
+Il simulatore è adatto per:
+
+ITIS Informatica
+
+ITIS Telecomunicazioni
+
+corsi di reti
+
+corsi universitari base
+
+laboratorio di networking
+
+Può essere usato su:
+
+www.learningobjects.org
+
+dove è possibile creare corsi didattici dedicati.
+
+10. Licenza
+
+© Domenico Capano
+LearningObjects.org
+
+Licenza CC BY 4.0
+
+https://creativecommons.org/licenses/by/4.0/
+
+🇬🇧 Tutorial – NetLab v5.1
+
+Network Simulator – ISO/OSI – TCP/IP – ARP – DNS – HTTP
+
+Author: Domenico Capano
+Website: www.learningobjects.org
+
+1. Introduction
+
+NetLab v5.1 is an interactive educational simulator that shows how real network communication works using the ISO/OSI and TCP/IP models.
+
+The simulator shows:
+
+encapsulation
+
+routing
+
+ARP resolution
+
+DNS request
+
+TCP handshake
+
+HTTP request
+
+ACK
+
+server response
+
+full network path
+
+Topology:
+
+Client → Router-A → DCE → Router-B → Server
+
+2. Interface
+
+Buttons:
+
+ARP
+DNS
+HTTP
+FULL
+RESET
+EXPORT PDF
+
+Center → network
+Bottom → log
+
+3. ARP
+
+Click ARP
+
+Shows:
+
+broadcast
+MAC resolution
+gateway reply
+ARP cache
+
+ARP works only inside LAN.
+
+4. DNS
+
+Click DNS
+
+Client sends DNS request.
+
+Layers:
+
+L7 application
+L4 UDP
+L3 IP
+L2 Ethernet
+L1 physical
+
+Packet goes through routers.
+
+ACK returns.
+
+5. HTTP
+
+Click HTTP
+
+Shows:
+
+TCP handshake
+HTTP GET
+ACK
+server reply
+
+Real TCP/IP behavior.
+
+6. FULL scenario
+
+Click FULL
+
+Complete navigation:
+
+ARP
+DNS
+TCP handshake
+HTTP
+response
+ACK
+
+Recommended for study.
+
+7. ISO/OSI layers
+
+7 Application
+6 Presentation
+5 Session
+4 Transport
+3 Network
+2 Data link
+1 Physical
+
+All layers visible in log.
+
+8. Log and PDF
+
+Click Export PDF
+
+Generates full report.
+
+Useful for learning.
+
+9. Educational use
+
+For:
+
+Technical schools
+Networking courses
+University labs
+ITIS
+Telecommunications
+
+Available for teaching at:
+
+www.learningobjects.org
+
+10. License
+
+© Domenico Capano
+CC BY 4.0

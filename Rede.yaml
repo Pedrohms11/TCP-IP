@@ -1,0 +1,75 @@
+name: "Rede com Roteador, Switch, Access Point e Hosts"
+
+nodes:
+  - id: router
+    label: "Roteador"
+    type: router
+    description: "Responsável pelo encaminhamento de pacotes entre sub-redes e acesso à internet."
+
+  - id: switch
+    label: "Switch"
+    type: l2-switch
+    description: "Responsável pelo encaminhamento de pacotes dentro da mesma sub-rede."
+
+  - id: ap
+    label: "Access Point"
+    type: access-point
+    description: "Ponto de acesso wireless, responsável por permitir a conexão de dispositivos sem fio à rede."
+
+  - id: Host1
+    label: "Servidor 1"
+    type: server
+    description: "Responsável por fornecer serviços aos clientes da rede local."
+
+  - id: Host2
+    label: "Host 2"
+    type: host
+    description: "Dispositivo conectado à rede, como um computador ou smartphone, que utiliza os serviços fornecidos pelo servidor."
+    
+
+  - id: Host3
+    label: "Host 3"
+    type: host
+   
+  - id: Host4
+    label: "Host 4"
+    type: host
+    
+
+  - id: Host5
+    label: "Host 5"
+    type: host
+    
+
+  - id: Host6
+    label: "Host 6"
+    type: host
+   
+
+  - id: Host7
+    label: "Host 7"
+    type: host
+   
+
+  - id: wifi1
+    label: "Host Wi-Fi 1"
+    type: host
+   
+
+  - id: wifi2
+    label: "Host Wi-Fi 2"
+    type: host
+   
+
+links:
+  - endpoints: [{ node: router }, { node: switch }]
+  - endpoints: [{ node: switch }, { node: Host1 }]
+  - endpoints: [{ node: switch }, { node: Host2 }]
+  - endpoints: [{ node: switch }, { node: Host3 }]
+  - endpoints: [{ node: switch }, { node: Host4 }]
+  - endpoints: [{ node: switch }, { node: Host5 }]
+  - endpoints: [{ node: switch }, { node: Host6 }]
+  - endpoints: [{ node: switch }, { node: Host7 }]
+  - endpoints: [{ node: switch }, { node: ap }]
+  - endpoints: [{ node: ap }, { node: wifi1 }]
+  - endpoints: [{ node: ap }, { node: wifi2 }]

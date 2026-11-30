@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Esta página foi criada com o intuito de educar jovens estudantes sobre o funcionamento do protocolo de comunicação TCP IP">
+    <meta name="keywords" content="HTML, Aprendendo protocolo TCP IP, redes, tecnologia">
+    <title>Protocolo TCP/IP | Aprendendo Redes</title>
+    <style>
+        /* ===== Reset e base ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0a0e1a; /* fundo escuro azulado, remete a "sala de servidores" */
+            font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+            color: #cbd5e1; /* texto claro e suave */
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        /* ===== Cabeçalho com gradiente tecnológico ===== */
+        header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0e7490 100%);
+            color: #ffffff;
+            padding: 48px 20px;
+            text-align: center;
+            border-bottom: 3px solid #22d3ee; /* linha ciano brilhante */
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Efeito sutil de "grade" no header, remetendo a circuitos */
+        header::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(34, 211, 238, 0.07) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(34, 211, 238, 0.07) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            position: relative; /* para ficar acima do ::before */
+            background: linear-gradient(90deg, #ffffff, #a5f3fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ===== Área principal ===== */
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 40px 24px 80px;
+        }
+
+        /* ===== Títulos ===== */
+        h2 {
+            color: #22d3ee; /* ciano vibrante */
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin: 48px 0 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid rgba(34, 211, 238, 0.25);
+        }
+
+        h3 {
+            color: #7dd3fc; /* azul claro */
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 32px 0 12px;
+        }
+
+        /* ===== Parágrafos ===== */
+        p {
+            margin-bottom: 16px;
+            color: #94a3b8;
+            font-size: 1rem;
+        }
+
+        /* Destaque para trechos importantes (ex: exemplo de IP) */
+        p strong, p b {
+            color: #e2e8f0;
+        }
+
+        /* ===== Iframe da topologia ===== */
+        iframe {
+            display: block;
+            width: 100%;
+            height: 600px;
+            margin-top: 24px;
+            border: 1px solid rgba(34, 211, 238, 0.3) !important;
+            border-radius: 12px;
+            background-color: #0f172a;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(34, 211, 238, 0.1);
+        }
+
+        /* ===== Responsividade ===== */
+        @media (max-width: 640px) {
+            header h1 { font-size: 1.6rem; }
+            main { padding: 24px 16px 60px; }
+            iframe { height: 420px; }
+        }
+        iframe {
+    display: block;              /* garante que o iframe ocupe uma linha própria */
+    width: 100%;
+    height: 600px;
+    margin-top: 24px;
+    margin-bottom: 48px;         /* espaço entre o iframe e o próximo título */
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    border-radius: 12px;
+    background-color: #0f172a;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+}
+figure.learning-figure {
+    margin: 32px auto;
+    max-width: 720px;      /* limita a largura máxima do bloco */
+    text-align: center;
+}
+
+figure.learning-figure img {
+    max-width: 100%;       /* a imagem nunca ultrapassa o container */
+    height: auto;          /* mantém a proporção */
+    display: block;
+    margin: 0 auto;
+    border-radius: 8px;
+    border: 1px solid rgba(34, 211, 238, 0.25);
+}
+
+figure.learning-figure figcaption {
+    margin-top: 12px;
+    font-size: 0.9rem;
+    color: #94a3b8;        /* mesmo tom do texto da página */
+    font-style: italic;
+}
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Aprendendo o Protocolo TCP/IP</h1>
+    </header>
+
+    <main>
+        <p>
+            Este é um guia básico para entender como o protocolo TCP/IP funciona.<br>
+            O protocolo TCP/IP é o conjunto de protocolos que permite a comunicação entre dispositivos em uma rede.<br>
+            Na rede TCP/IP, os dados são divididos em pacotes que são enviados de um dispositivo para outro.<br>
+            Cada pacote contém informações sobre a origem e o destino dos dados, bem como o próprio conteúdo dos dados.
+        </p>
+        
+        <h2>Como funciona o TCP/IP</h2>
+        <p>
+            O protocolo TCP/IP funciona em quatro camadas: a camada de aplicação, a camada de transporte, a camada de rede e a camada de enlace.<br>
+            A camada de aplicação é responsável por fornecer serviços de rede para os aplicativos do usuário.<br>
+            A camada de transporte é responsável por garantir que os dados sejam entregues corretamente e na ordem correta.<br>
+            A camada de rede é responsável por encaminhar os pacotes de dados para o destino correto.<br>
+            A camada de enlace é responsável por transmitir os pacotes de dados através da rede física.<br>
+            A conexão e estabelecida por um processo chamado Handshake(Aperto de mão), de três vias.<br>
+        <h3>Seus passos são:</h3>
+            SYN: O dispositivo de origem envia um pacote SYN (synchronize) para o dispositivo de destino, solicitando a abertura de uma conexão.<br>
+            SYN-ACK: O dispositivo de destino responde com um pacote SYN-ACK (synchronize-acknowledge), confirmando a solicitação de conexão e sincronizando os números de sequência.<br>
+            ACK: O dispositivo de origem envia um pacote ACK (acknowledge) para o dispositivo de destino, confirmando a recepção do pacote SYN-ACK e estabelecendo a conexão.<br>
+            Após o handshake, os dados podem ser transmitidos entre os dispositivos de forma confiável e ordenada, garantindo que todas as partes da comunicação sejam entregues corretamente.
+            Observe a figura: "Diagrama de handshake TCP">
+
+            <figure class="learning-figure"><img src="https://www.cloudflare.com/img/learning/cdn/tls-ssl/tcp-handshake-diagram.png" alt="Diagrama de handshake TCP">
+            <figcaption><font dir="auto" style="vertical-align: inherit;"><font dir="auto" style="vertical-align: inherit;">Diagrama de handshake TCP</font></font>
+            </figcaption>
+        </figure>
+    
+    <figcaption>Simulação interativa do handshake TCP (clique em "Play" ou "Step" para ver o processo)</figcaption>
+</figure>
+        </p>
+
+        <h3>Camada de rede</h3>
+        <p>
+            A camada de rede é responsável por encaminhar os pacotes de dados para o destino correto.<br>
+            Ela utiliza endereços IP para identificar os dispositivos (hosts) na rede e determinar o melhor caminho para enviar os pacotes.<br>
+            A camada de rede também é responsável por fragmentar os pacotes de dados em unidades menores, chamadas de datagramas, para que possam ser transmitidos através da rede.<br>
+            Na camada de rede, cada dispositivo na rede é identificado por um endereço IP único, que pode ser fixo ou dinâmico,<br>
+            e um endereço MAC, que é um identificador único atribuído a cada dispositivo de rede.<br>
+            O endereço IP é dividido em duas partes: a parte da rede e a parte do host.<br>
+            A parte da rede identifica a rede à qual o dispositivo pertence, enquanto a parte do host identifica o dispositivo específico dentro dessa rede.<br>
+            Exemplo de endereço IP: <strong>192.168.0.12</strong><br>
+            A parte do endereço IP que identifica a rede é <strong>192.168.0</strong>, enquanto a parte que identifica o host é <strong>12</strong>.<br>
+            O endereço MAC é único e é atribuído pelo fabricante do dispositivo de rede. Exemplo de endereço MAC: <strong>00:1A:2B:3C:4D:5E</strong>
+        </p>
+
+        <h3>Vamos observar como é a topologia de uma rede local TCP/IP IPv4:</h3>
+        <p>
+            A topologia de rede TCP/IP IPv4 é a forma como os dispositivos estão conectados e organizados em uma rede.<br>
+            Existem diferentes tipos de topologias, como estrela, barramento, anel e malha.<br>
+            Cada topologia tem suas próprias vantagens e desvantagens, dependendo do tamanho da rede, do número de dispositivos e da finalidade da rede.<br>
+            A topologia mais comum em redes TCP/IP é a topologia em estrela, onde todos os dispositivos estão conectados a um dispositivo central, como um switch ou roteador.<br>
+            Essa topologia facilita a gestão da rede e a detecção de falhas, mas pode ser limitada pelo desempenho do dispositivo central.
+
+            <strong>Passe o mouse sobre os elementos abaixo para observar a função de cada equipamento na topologia de rede TCP/IP IPv4:</strong>
+
+        
+            <iframe 
+            src="topologia.html" 
+            title="Topologia de Rede TCP/IP">
+        </iframe> 
+
+
+
+        <h3>Camada de Transporte</h3>
+        <p>
+            A camada de transporte é responsável por garantir que os dados sejam entregues corretamente e na ordem correta.<br>
+            Ela utiliza protocolos como o TCP (Transmission Control Protocol) e o UDP (User Datagram Protocol) para gerenciar a comunicação entre os dispositivos.<br>
+            O TCP é um protocolo orientado à conexão, o que significa que ele estabelece uma conexão confiável entre os dispositivos antes de enviar os dados.<br>
+            O UDP, por outro lado, é um protocolo sem conexão, o que significa que ele envia os dados sem estabelecer uma conexão prévia, tornando-o mais rápido, mas menos confiável.
+            <p>
+                <strong>Exemplo:</strong> Quando você acessa um site, o navegador usa o TCP para garantir que todas as partes da página sejam carregadas corretamente.<br>
+                Já quando você faz streaming de vídeo, o UDP é usado para transmitir o vídeo em tempo real, mesmo que algumas partes possam ser perdidas.
+            </p>
+            <h3>Camada de Aplicação</h3>
+            <p>
+                A camada de aplicação é a camada mais próxima do usuário e é responsável por fornecer serviços diretamente aos usuários finais.<br>
+                Ela permite que os aplicativos se comuniquem com a rede e gerenciem a interação com o usuário.<br>
+                Exemplos de protocolos da camada de aplicação incluem HTTP, FTP, SMTP, DNS, entre outros.
+            </p>
+            <h4>Protocolos UDP</h4>
+            <p>
+                O UDP (User Datagram Protocol) é um protocolo sem conexão que permite o envio de dados de forma rápida e eficiente.<br>
+                Ele não garante a entrega dos dados nem a ordem em que eles são recebidos, o que o torna adequado para aplicações que priorizam a velocidade sobre a confiabilidade.<br>
+                O UDP é amplamente utilizado em aplicações de streaming de vídeo, jogos online e chamadas de voz, onde a perda ocasional de pacotes não compromete significativamente a experiência do usuário.
+            </p>
+            <strong> Riscos:</strong>Como o UDP não estabelece conexão e permite fácil falsificação de endereços de origem, ele é mais suscetível a ataques de spoofing e negação de serviço (DoS).<br>
+            <h4>Protocolos TCP</h4>
+            <p>
+                O TCP (Transmission Control Protocol) é um protocolo orientado à conexão que garante a entrega confiável dos dados.<br>
+                Ele estabelece uma conexão entre os dispositivos antes de enviar os dados e garante que os pacotes sejam entregues na ordem correta.<br>
+                O TCP é amplamente utilizado em aplicações que exigem confiabilidade, como navegação na web, e-mail e transferência de arquivos.
+            </p>
+             Embora o TCP seja mais confiável, ele também pode ser alvo de ataques, como ataques de negação de serviço (DoS) e ataques de injeção de pacotes,<br>
+             que podem comprometer a integridade e a disponibilidade dos dados.
+
+            <h3>Camada de Enlace</h3>
+        
+            <p>
+                A camada de enlace é responsável por transmitir os pacotes de dados através da rede física.<br>
+                Ela gerencia a comunicação entre os dispositivos na mesma rede local e garante que os dados sejam transmitidos corretamente.<br>
+                A camada de enlace utiliza endereços MAC para identificar os dispositivos na rede e controlar o acesso ao meio físico.
+            </p>
+            <iframe src="netlab_v5.1.html" 
+             title="Simulação interativa trafego TCP/IP" >
+            </iframe>
+
+    </main>
+</body>
+</html>
