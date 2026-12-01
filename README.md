@@ -36,7 +36,7 @@ Página educacional sobre o modelo TCP/IP: quatro camadas, handshake de três vi
    git clone https://github.com/seu-usuario/aprendendo-tcp-ip.git
    
 2. Certifique-se de que `topologia.html` e `netlab_v5.1.html` estão no mesmo diretório do `index.html`
-3. Abra `index.html` em qualquer navegador moderno
+3. Abra https://pedrohms11.github.io/TCP-IP/
 
 > **Observação:** a topologia e a simulação são carregadas via iframe. Caso os arquivos auxiliares não estejam presentes, essas seções ficarão em branco.
 
