@@ -250,8 +250,377 @@ figure.learning-figure figcaption {
   border-radius: 6px;
   color: #cbd5e1;
 }
+/* ===== Contêiner do stepper ===== */
+.stepper {
+  background: #0f172a;
+  border: 1px solid rgba(34, 211, 238, 0.25);
+  border-radius: 12px;
+  padding: 24px;
+  margin: 24px 0 40px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+}
+
+/* ===== Cabeçalho: barra + contador ===== */
+.stepper-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.stepper-progress {
+  flex: 1;
+  height: 6px;
+  background: rgba(34, 211, 238, 0.12);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.stepper-progress-fill {
+  height: 100%;
+  width: 16.66%;                     /* 1 de 6 */
+  background: linear-gradient(90deg, #22d3ee, #60a5fa);
+  border-radius: 3px;
+  transition: width 0.35s ease;
+}
+
+.stepper-counter {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #7dd3fc;
+  white-space: nowrap;
+}
+
+/* ===== Trilha de bolinhas ===== */
+.stepper-track {
+  display: flex;
+  justify-content: space-between;
+  list-style: none;
+  margin: 0 0 24px;
+  padding: 0;
+  position: relative;
+}
+
+.stepper-track::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 20px;
+  right: 20px;
+  height: 2px;
+  background: rgba(34, 211, 238, 0.15);
+  transform: translateY(-50%);
+  z-index: 0;
+}
+
+.sp-dot {
+  position: relative;
+  z-index: 1;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #1e293b;
+  border: 2px solid rgba(34, 211, 238, 0.3);
+  color: #64748b;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.sp-dot:hover {
+  border-color: #22d3ee;
+  color: #22d3ee;
+}
+
+.sp-dot.active {
+  background: #22d3ee;
+  border-color: #22d3ee;
+  color: #0a0e1a;
+  transform: scale(1.1);
+  box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.15);
+}
+
+.sp-dot.done {
+  background: rgba(34, 211, 238, 0.15);
+  border-color: #22d3ee;
+  color: #22d3ee;
+}
+
+/* ===== Painéis ===== */
+.stepper-panels {
+  min-height: 180px;
+  position: relative;
+}
+
+.sp-panel {
+  display: none;
+  animation: spFade 0.3s ease;
+}
+
+.sp-panel.active {
+  display: block;
+}
+
+@keyframes spFade {
+  from { opacity: 0; transform: translateX(8px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.sp-panel h4 {
+  color: #22d3ee;
+  font-size: 1.15rem;
+  margin-bottom: 12px;
+}
+
+.sp-panel p {
+  color: #94a3b8;
+  font-size: 1rem;
+  line-height: 1.7;
+  margin-bottom: 12px;
+}
+
+.sp-panel strong {
+  color: #e2e8f0;
+}
+
+/* ===== Exemplo visual de IP ===== */
+.sp-example {
+  display: inline-flex;
+  align-items: center;
+  font-family: ui-monospace, "Courier New", monospace;
+  font-size: 1.5rem;
+  font-weight: 700;
+  background: #0a0e1a;
+  padding: 14px 20px;
+  border-radius: 8px;
+  border: 1px solid rgba(34, 211, 238, 0.25);
+  margin: 8px 0 16px;
+}
+
+.sp-ip-network { color: #22d3ee; }
+.sp-ip-dot     { color: #475569; }
+.sp-ip-host    { color: #a78bfa; }
+
+.sp-legend {
+  display: flex;
+  gap: 20px;
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.sp-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sp-legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.sp-legend-network { background: #22d3ee; }
+.sp-legend-host    { background: #a78bfa; }
+
+.sp-mac {
+  font-family: ui-monospace, "Courier New", monospace;
+  color: #22d3ee;
+  letter-spacing: 0.05em;
+}
+
+/* ===== Botões de navegação ===== */
+.stepper-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(34, 211, 238, 0.15);
+}
+
+.sp-btn {
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: 1px solid rgba(34, 211, 238, 0.4);
+  background: transparent;
+  color: #22d3ee;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sp-btn:hover:not(:disabled) {
+  background: rgba(34, 211, 238, 0.1);
+  transform: translateY(-1px);
+}
+
+.sp-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.sp-next {
+  background: #22d3ee;
+  color: #0a0e1a;
+  border-color: #22d3ee;
+}
+
+.sp-next:hover:not(:disabled) {
+  background: #67e8f9;
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.4);
+}
+
+/* ===== Responsividade ===== */
+@media (max-width: 640px) {
+  .stepper { padding: 18px; }
+  .sp-dot  { width: 28px; height: 28px; font-size: 0.72rem; }
+  .sp-example { font-size: 1.15rem; padding: 10px 14px; }
+  .stepper-nav { flex-direction: column-reverse; }
+  .sp-btn { width: 100%; }
+}
+/* ===== Contêiner do gatilho + balão ===== */
+.info-trigger-wrap {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+/* ===== Botão "Saiba mais" ===== */
+.info-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 6px;
+  padding: 4px 12px;
+  border: 1px solid rgba(34, 211, 238, 0.4);
+  border-radius: 20px;
+  background: rgba(34, 211, 238, 0.08);
+  color: #22d3ee;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  vertical-align: middle;
+}
+
+.info-trigger:hover {
+  background: rgba(34, 211, 238, 0.18);
+  border-color: #22d3ee;
+  transform: translateY(-1px);
+}
+
+.info-trigger[aria-expanded="true"] {
+  background: #22d3ee;
+  color: #0a0e1a;
+  border-color: #22d3ee;
+}
+
+.info-icon {
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+/* ===== Balão ===== */
+.info-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  z-index: 50;
+  width: min(420px, 90vw);
+  padding: 20px 22px 18px;
+  background: #0f172a;
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(34, 211, 238, 0.1);
+  animation: popIn 0.22s ease;
+}
+
+/* Setinha do balão apontando para o gatilho */
+.info-popover::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 24px;
+  width: 14px;
+  height: 14px;
+  background: #0f172a;
+  border-left: 1px solid rgba(34, 211, 238, 0.35);
+  border-top: 1px solid rgba(34, 211, 238, 0.35);
+  transform: rotate(45deg);
+}
+
+.info-popover h4 {
+  color: #22d3ee;
+  font-size: 1rem;
+  margin-bottom: 10px;
+  padding-right: 24px;
+}
+
+.info-popover p {
+  color: #94a3b8;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+
+.info-popover p:last-child {
+  margin-bottom: 0;
+}
+
+.info-popover strong {
+  color: #e2e8f0;
+}
+
+/* ===== Botão fechar ===== */
+.info-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #64748b;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.info-close:hover {
+  background: rgba(34, 211, 238, 0.12);
+  color: #22d3ee;
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0)   scale(1); }
+}
+
+/* ===== Responsividade ===== */
+@media (max-width: 640px) {
+  .info-popover {
+    left: 50%;
+    transform: translateX(-50%);
+    width: 92vw;
+  }
+  .info-popover::before {
+    left: 50%;
+    margin-left: -7px;
+  }
+}
+
     </style>
 </head>
+<script>
+
+</script>
 <body>
     <header>
         <h1>Aprendendo o Protocolo TCP/IP</h1>
@@ -360,27 +729,95 @@ figure.learning-figure figcaption {
         </p>
 
         <h3>Camada de rede</h3>
-        <p>
-            A camada de rede é responsável por encaminhar os pacotes de dados para o destino correto.<br>
-            Ela utiliza endereços IP para identificar os dispositivos (hosts) na rede e determinar o melhor caminho para enviar os pacotes.<br>
-            A camada de rede também é responsável por fragmentar os pacotes de dados em unidades menores, chamadas de datagramas, para que possam ser transmitidos através da rede.<br>
-            Na camada de rede, cada dispositivo na rede é identificado por um endereço IP único, que pode ser fixo ou dinâmico,<br>
-            e um endereço MAC, que é um identificador único atribuído a cada dispositivo de rede.<br>
-            O endereço IP é dividido em duas partes: a parte da rede e a parte do host.<br>
-            A parte da rede identifica a rede à qual o dispositivo pertence, enquanto a parte do host identifica o dispositivo específico dentro dessa rede.<br>
-            Exemplo de endereço IP: <strong>192.168.0.12</strong><br>
-            A parte do endereço IP que identifica a rede é <strong>192.168.0</strong>, enquanto a parte que identifica o host é <strong>12</strong>.<br>
-            O endereço MAC é único e é atribuído pelo fabricante do dispositivo de rede. Exemplo de endereço MAC: <strong>00:1A:2B:3C:4D:5E</strong>
-        </p>
 
+<div class="stepper" id="stepper-rede">
+
+  <!-- Cabeçalho do stepper: progresso + trilha -->
+  <div class="stepper-header">
+    <div class="stepper-progress">
+      <div class="stepper-progress-fill" id="sp-fill"></div>
+    </div>
+    <span class="stepper-counter" id="sp-counter">Passo 1 de 6</span>
+  </div>
+
+  <ol class="stepper-track" id="sp-track">
+    <li class="sp-dot active" data-step="0">1</li>
+    <li class="sp-dot" data-step="1">2</li>
+    <li class="sp-dot" data-step="2">3</li>
+    <li class="sp-dot" data-step="3">4</li>
+    <li class="sp-dot" data-step="4">5</li>
+    <li class="sp-dot" data-step="5">6</li>
+  </ol>
+
+  <!-- Painel de conteúdo: cada .sp-panel é um passo -->
+  <div class="stepper-panels">
+
+    <section class="sp-panel active">
+      <h4>O que a camada de rede faz</h4>
+      <p>A camada de rede é responsável por <strong>encaminhar os pacotes de dados para o destino correto</strong>. Ela utiliza endereços IP para identificar os dispositivos (hosts) na rede e determinar o melhor caminho para enviar os pacotes.</p>
+    </section>
+
+    <section class="sp-panel">
+      <h4>Fragmentação em datagramas</h4>
+      <p>A camada de rede também é responsável por <strong>fragmentar os pacotes de dados em unidades menores</strong>, chamadas de datagramas, para que possam ser transmitidos através da rede.</p>
+    </section>
+
+    <section class="sp-panel">
+      <h4>Identificação dos dispositivos</h4>
+      <p>Na camada de rede, cada dispositivo é identificado por um <strong>endereço IP único</strong> (que pode ser fixo ou dinâmico) e por um <strong>endereço MAC</strong>, que é um identificador único atribuído a cada dispositivo de rede.</p>
+    </section>
+
+    <section class="sp-panel">
+      <h4>As duas partes do endereço IP</h4>
+      <p>O endereço IP é dividido em duas partes: a <strong>parte da rede</strong> e a <strong>parte do host</strong>. A parte da rede identifica a rede à qual o dispositivo pertence; a parte do host identifica o dispositivo específico dentro dessa rede.</p>
+    </section>
+
+    <section class="sp-panel">
+      <h4>Exemplo prático de IP</h4>
+      <p>Exemplo de endereço IP: <strong>192.168.0.12</strong></p>
+      <div class="sp-example">
+        <span class="sp-ip-network">192.168.0</span><span class="sp-ip-dot">.</span><span class="sp-ip-host">12</span>
+      </div>
+      <p class="sp-legend">
+        <span class="sp-legend-item"><span class="sp-legend-swatch sp-legend-network"></span> Parte da rede</span>
+        <span class="sp-legend-item"><span class="sp-legend-swatch sp-legend-host"></span> Parte do host</span>
+      </p>
+    </section>
+
+    <section class="sp-panel">
+      <h4>Exemplo prático de MAC</h4>
+      <p>O endereço MAC é único e é atribuído pelo fabricante do dispositivo de rede.</p>
+      <p>Exemplo de endereço MAC: <strong class="sp-mac">00:1A:2B:3C:4D:5E</strong></p>
+    </section>
+
+  </div>
+
+  <!-- Navegação -->
+  <div class="stepper-nav">
+    <button class="sp-btn sp-prev" id="sp-prev" disabled>← Anterior</button>
+    <button class="sp-btn sp-next" id="sp-next">Próximo →</button>
+  </div>
+
+</div>
         <h3>Vamos observar como é a topologia de uma rede local TCP/IP IPv4:</h3>
-        <p>
-            A topologia de rede TCP/IP IPv4 é a forma como os dispositivos estão conectados e organizados em uma rede.<br>
-            Existem diferentes tipos de topologias, como estrela, barramento, anel e malha.<br>
-            Cada topologia tem suas próprias vantagens e desvantagens, dependendo do tamanho da rede, do número de dispositivos e da finalidade da rede.<br>
-            A topologia mais comum em redes TCP/IP é a topologia em estrela, onde todos os dispositivos estão conectados a um dispositivo central, como um switch ou roteador.<br>
-            Essa topologia facilita a gestão da rede e a detecção de falhas, mas pode ser limitada pelo desempenho do dispositivo central.
+      <div class="info-trigger-wrap">
+  <p>
+    A topologia de rede TCP/IP IPv4 é a forma como os dispositivos estão conectados e organizados em uma rede.
+    <button class="info-trigger" id="btn-topologia" aria-expanded="false" aria-controls="pop-topologia">
+      <span class="info-icon">ℹ️</span> Saiba mais
+    </button>
+  </p>
 
+  <!-- Balão informativo -->
+  <div class="info-popover" id="pop-topologia" role="dialog" aria-labelledby="pop-topologia-title" hidden>
+    <button class="info-close" id="close-topologia" aria-label="Fechar">×</button>
+    <h4 id="pop-topologia-title">Tipos de topologia de rede</h4>
+    <p>Existem diferentes tipos de topologias, como <strong>estrela</strong>, <strong>barramento</strong>, <strong>anel</strong> e <strong>malha</strong>.</p>
+    <p>Cada topologia tem suas próprias vantagens e desvantagens, dependendo do tamanho da rede, do número de dispositivos e da finalidade da rede.</p>
+    <p>A topologia mais comum em redes TCP/IP é a <strong>topologia em estrela</strong>, onde todos os dispositivos estão conectados a um dispositivo central, como um switch ou roteador.</p>
+    <p>Essa topologia <strong>facilita a gestão da rede e a detecção de falhas</strong>, mas pode ser <strong>limitada pelo desempenho do dispositivo central</strong>.</p>
+  </div>
+</div>
             <strong>Passe o mouse sobre os elementos abaixo para observar a função de cada equipamento na topologia de rede TCP/IP IPv4:</strong>
 
         
@@ -435,5 +872,103 @@ figure.learning-figure figcaption {
             </iframe>
 
     </main>
+    <script>
+(function () {
+  const stepper = document.getElementById('stepper-rede');
+  if (!stepper) return;
+
+  const panels = stepper.querySelectorAll('.sp-panel');
+  const dots   = stepper.querySelectorAll('.sp-dot');
+  const fill   = stepper.querySelector('#sp-fill');
+  const counter= stepper.querySelector('#sp-counter');
+  const btnPrev= stepper.querySelector('#sp-prev');
+  const btnNext= stepper.querySelector('#sp-next');
+
+  let current = 0;
+  const total = panels.length;
+
+  function render() {
+    // Painéis
+    panels.forEach((p, i) => p.classList.toggle('active', i === current));
+
+    // Bolinhas
+    dots.forEach((d, i) => {
+      d.classList.toggle('active', i === current);
+      d.classList.toggle('done',   i <  current);
+    });
+
+    // Barra + contador
+    fill.style.width = ((current + 1) / total * 100) + '%';
+    counter.textContent = `Passo ${current + 1} de ${total}`;
+
+    // Botões
+    btnPrev.disabled = current === 0;
+    btnNext.disabled = current === total - 1;
+  }
+
+  function go(step) {
+    current = Math.max(0, Math.min(total - 1, step));
+    render();
+  }
+
+  btnPrev.addEventListener('click', () => go(current - 1));
+  btnNext.addEventListener('click', () => go(current + 1));
+
+  // Clique direto nas bolinhas
+  dots.forEach(d => {
+    d.addEventListener('click', () => go(Number(d.dataset.step)));
+  });
+
+  // Navegação por teclado (setas) quando o stepper está em foco
+  stepper.setAttribute('tabindex', '0');
+  stepper.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(current + 1); }
+    if (e.key === 'ArrowLeft')  { e.preventDefault(); go(current - 1); }
+  });
+
+  render();
+})();
+
+</script>
+<script>
+(function () {
+  const trigger = document.getElementById('btn-topologia');
+  const popover = document.getElementById('pop-topologia');
+  const closeBtn = document.getElementById('close-topologia');
+  if (!trigger || !popover) return;
+
+  function open() {
+    popover.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+  }
+
+  function close() {
+    popover.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+  }
+
+  trigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    popover.hidden ? open() : close();
+  });
+
+  closeBtn.addEventListener('click', close);
+
+  // Fecha ao clicar fora do balão
+  document.addEventListener('click', (e) => {
+    if (!popover.hidden && !popover.contains(e.target) && e.target !== trigger) {
+      close();
+    }
+  });
+
+  // Fecha com Esc
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !popover.hidden) {
+      close();
+      trigger.focus();
+    }
+  });
+})();
+</script>
 </body>
 </html>
